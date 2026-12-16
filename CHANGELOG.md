@@ -3,6 +3,15 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-16
+### Changed
+- Interfaz moderna: paleta y tipografía nuevas (`ui/tema.py`), login en dos paneles, registro de cuenta en una sola vista, encabezado y menú lateral con opción activa resaltada.
+- Botones como etiquetas con hover: en macOS `tk.Button` ignora el color de fondo y el texto quedaba invisible.
+
+### Fixed
+- Los paneles de Análisis y Visualizaciones fallaban (`NameError: matriz_correlacion`) por un cambio de limpieza de la v1.0.0.
+- La ventana principal usaba `attributes("-zoomed")`, que solo existe en Linux; en macOS y Windows ahora se maximiza con `state("zoomed")`.
+
 ## [1.0.0] - 2026-12-16
 Proyecto Final (Tópicos Especiales II).
 

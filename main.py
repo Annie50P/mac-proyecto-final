@@ -9,6 +9,8 @@ from ui.plotframe import PlotFrame
 from ui.analisis import PLOTS_ANALISIS
 from ui.visualizacion import PLOTS_VISUALIZACION
 from analisis_datos.correlaciones import cargar_y_procesar
+from ui import tema
+from ui.tema import Boton, Entrada, Etiqueta, fuente
 
 # Nombre del archivo para guardar los perfiles de usuario
 USR_DIR = "usuarios"
@@ -183,8 +185,8 @@ def mostrar_registro_diario(panel_contenedor):
     tk.Label(
         scrollable_frame,
         text=f"Registro de Hoy - {fecha_hoy}",
-        font=("Arial", 16, "bold"),
-        fg="#4B0082",
+        font=fuente(17, "bold"),
+        fg=tema.PRIMARIO,
         bg="white",
     ).pack(pady=20, padx=20, anchor="w")
 
@@ -209,9 +211,9 @@ def mostrar_registro_diario(panel_contenedor):
     tk.Label(
         formulario,
         text=" Clima y Entorno",
-        font=("Arial", 12, "bold"),
+        font=fuente(13, "bold"),
         bg="white",
-        fg="#4B0082",
+        fg=tema.PRIMARIO,
     ).grid(row=fila_actual, column=0, columnspan=3, sticky="w", pady=(20, 5))
     fila_actual += 1
     tk.Label(formulario, text="Tipo de Clima", bg="white").grid(
@@ -227,20 +229,20 @@ def mostrar_registro_diario(panel_contenedor):
     tk.Label(formulario, text="Temperatura (°C)", bg="white").grid(
         row=fila_actual, column=1, sticky="w", padx=40
     )
-    tk.Entry(formulario, textvariable=temperatura_var, width=15).grid(
+    Entrada(formulario, textvariable=temperatura_var, width=15).grid(
         row=fila_actual + 1, column=1, sticky="w", padx=40
     )
     tk.Label(
-        formulario, text="Ej: 28.5", font=("Arial", 8), fg="gray", bg="white"
+        formulario, text="Ej: 28.5", font=fuente(9), fg="gray", bg="white"
     ).grid(row=fila_actual + 2, column=1, sticky="w", padx=40)
     fila_actual += 3
 
     tk.Label(
         formulario,
         text="Síntomas",
-        font=("Arial", 12, "bold"),
+        font=fuente(13, "bold"),
         bg="white",
-        fg="#1976D2",
+        fg=tema.PRIMARIO,
     ).grid(row=fila_actual, column=0, columnspan=3, sticky="w", pady=(10, 5))
     fila_actual += 1
     tk.Label(formulario, text="Rigidez Matutina (0-5)", bg="white").grid(
@@ -289,9 +291,9 @@ def mostrar_registro_diario(panel_contenedor):
     tk.Label(
         formulario,
         text=" Estado Emocional",
-        font=("Arial", 12, "bold"),
+        font=fuente(13, "bold"),
         bg="white",
-        fg="#1976D2",
+        fg=tema.PRIMARIO,
     ).grid(row=fila_actual, column=0, columnspan=3, sticky="w", pady=(20, 5))
     fila_actual += 1
     tk.Label(formulario, text="Estado de Ánimo", bg="white").grid(
@@ -319,9 +321,9 @@ def mostrar_registro_diario(panel_contenedor):
     tk.Label(
         formulario,
         text=" Actividad Física y Sueño",
-        font=("Arial", 12, "bold"),
+        font=fuente(13, "bold"),
         bg="white",
-        fg="#1976D2",
+        fg=tema.PRIMARIO,
     ).grid(row=fila_actual, column=0, columnspan=3, sticky="w", pady=(20, 5))
     fila_actual += 1
     tk.Label(formulario, text="¿Realizaste Actividad Física?", bg="white").grid(
@@ -349,9 +351,9 @@ def mostrar_registro_diario(panel_contenedor):
     tk.Label(
         formulario,
         text=" Nutrición y Dieta",
-        font=("Arial", 12, "bold"),
+        font=fuente(13, "bold"),
         bg="white",
-        fg="#4B0082",
+        fg=tema.PRIMARIO,
     ).grid(row=fila_actual, column=0, columnspan=3, sticky="w", pady=(20, 5))
     fila_actual += 1
     tk.Label(formulario, text="Tipo de Dieta", bg="white").grid(
@@ -459,15 +461,11 @@ def mostrar_registro_diario(panel_contenedor):
                 parent=panel_contenedor,
             )
 
-    tk.Button(
+    Boton(
         scrollable_frame,
-        text=" Guardar y Analizar Registro",
-        bg="#4B0082",
-        fg="white",
-        font=("Arial", 12, "bold"),
-        width=30,
+        text="Guardar y analizar registro",
         command=validar_y_guardar_registro,
-    ).pack(pady=40)
+    ).pack(pady=40, padx=40, anchor="w")
 
 
 # -------------------------------------------------------------------
@@ -485,9 +483,9 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
     tk.Label(
         panel_contenedor,
         text=f"RF03: {titulo_general}",
-        font=("Arial", 16, "bold"),
+        font=fuente(17, "bold"),
         bg="white",
-        fg="#2C3E50",
+        fg=tema.TEXTO,
     ).pack(pady=10, anchor="w", padx=20)
 
     # --- Frame superior con menú desplegable ---
@@ -497,9 +495,9 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
     tk.Label(
         menu_frame,
         text="Seleccionar gráfica:",
-        font=("Arial", 11, "bold"),
+        font=fuente(12, "bold"),
         bg="white",
-        fg="#1976D2",
+        fg=tema.PRIMARIO,
     ).pack(side="left", padx=(0, 10))
 
     combo_graficas = ttk.Combobox(
@@ -507,7 +505,7 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
         values=list(plots_dict.keys()),
         state="readonly",
         width=45,
-        font=("Arial", 10),
+        font=fuente(11),
     )
     combo_graficas.pack(side="left", padx=5)
     combo_graficas.set(list(plots_dict.keys())[0])  # seleccionar la primera por defecto
@@ -516,9 +514,9 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
     titulo_grafica = tk.Label(
         panel_contenedor,
         text=list(plots_dict.keys())[0],
-        font=("Arial", 12, "bold"),
+        font=fuente(13, "bold"),
         bg="white",
-        fg="#4B0082",
+        fg=tema.PRIMARIO,
     )
     titulo_grafica.pack(anchor="w", padx=30, pady=(10, 5))
 
@@ -530,18 +528,18 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
         tk.Label(
             frame_grafico,
             text="No hay datos disponibles para generar las gráficas.",
-            font=("Arial", 12),
+            font=fuente(13),
             bg="white",
             fg="gray",
         ).pack(expand=True)
         return
 
-    df, _, _ = cargar_y_procesar(ruta_datos)
+    df, _, matriz_correlacion = cargar_y_procesar(ruta_datos)
     if matriz_correlacion.isna().all().all():
         tk.Label(
             frame_grafico,
             text="No hay suficientes datos numéricos para generar correlaciones.",
-            font=("Arial", 12),
+            font=fuente(13),
             bg="white",
             fg="gray",
         ).pack(expand=True)
@@ -593,38 +591,46 @@ def abrir_ventana_principal():
     # -- ventana login dimension fija --
     # ventana_principal.geometry("1000x600")
     # -- ventana principal zoomed --
-    ventana_principal.attributes("-zoomed", True)
+    tema.configurar_estilos(ventana_principal)
+    ventana_principal.geometry("1280x800")
+    try:
+        ventana_principal.state("zoomed")  # Windows y macOS
+    except tk.TclError:
+        try:
+            ventana_principal.attributes("-zoomed", True)  # Linux
+        except tk.TclError:
+            pass
 
-    encabezado = tk.Frame(ventana_principal, height=50, bg="dark violet")
+    encabezado = tk.Frame(ventana_principal, height=60, bg=tema.PRIMARIO_OSCURO)
     encabezado.pack(side="top", fill="x")
-    tk.Label(
-        encabezado,
-        text="Motor de Análisis de Correlación (MAC)",
-        font=("Arial", 14, "bold"),
-        bg="dark violet",
-        fg="white",
-    ).pack(side="left", padx=20, pady=10)
-    contenedor_usuario = tk.Frame(encabezado, bg="dark violet")
-    contenedor_usuario.pack(side="right", padx=10)
+    encabezado.pack_propagate(False)
+    marca = tk.Frame(encabezado, bg=tema.PRIMARIO_OSCURO)
+    marca.pack(side="left", padx=24)
+    tk.Label(marca, text="MAC", font=fuente(18, "bold"), bg=tema.PRIMARIO_OSCURO,
+             fg="white").pack(side="left", pady=14)
+    tk.Label(marca, text="Motor de Análisis de Correlación", font=fuente(12),
+             bg=tema.PRIMARIO_OSCURO, fg="#D9C8D6").pack(side="left", padx=12)
+    contenedor_usuario = tk.Frame(encabezado, bg=tema.PRIMARIO_OSCURO)
+    contenedor_usuario.pack(side="right", padx=20)
     tk.Label(
         contenedor_usuario,
-        text=usuario_actual,
-        font=("Arial", 12),
-        bg="dark violet",
+        text=f"● {usuario_actual}",
+        font=fuente(12),
+        bg=tema.PRIMARIO_OSCURO,
         fg="white",
-    ).pack(side="left", padx=10)
-    tk.Button(
+    ).pack(side="left", padx=12)
+    Boton(
         contenedor_usuario,
-        text="Cerrar Sesión 🚪",
-        bg="#DC3545",
-        fg="white",
-        font=("Arial", 10),
+        text="Cerrar sesión",
+        variante="fantasma",
+        font=fuente(11, "bold"),
         command=lambda: cerrar_sesion(ventana_principal),
-    ).pack(side="left", padx=10)
+    ).pack(side="left")
 
-    menu_lateral = tk.Frame(ventana_principal, width=200, bg="white")
+    menu_lateral = tk.Frame(ventana_principal, width=230, bg=tema.SUPERFICIE)
     menu_lateral.pack(side="left", fill="y")
-    tk.Frame(ventana_principal, width=1, bg="#CCCCCC").pack(side="left", fill="y")
+    menu_lateral.pack_propagate(False)
+    tk.Frame(ventana_principal, width=1, bg=tema.BORDE).pack(side="left", fill="y")
     panel_derecho = tk.Frame(ventana_principal, bg="white")
     panel_derecho.pack(side="right", expand=True, fill="both")
 
@@ -634,7 +640,7 @@ def abrir_ventana_principal():
         tk.Label(
             panel_contenedor,
             text=f"Contenido de {titulo} (Próxima Implementación)",
-            font=("Arial", 18),
+            font=fuente(19),
             fg="gray",
             bg="white",
         ).pack(expand=True)
@@ -649,7 +655,7 @@ def abrir_ventana_principal():
         tk.Label(
             contenedor_perfil,
             text="Información de Mi Perfil",
-            font=("Arial", 16, "bold"),
+            font=fuente(17, "bold"),
             bg="white",
         ).pack(pady=10)
 
@@ -666,31 +672,31 @@ def abrir_ventana_principal():
         tk.Label(formulario, text="Nombre:", bg="white", anchor="e", width=20).grid(
             row=0, column=0, padx=5, pady=5
         )
-        tk.Entry(formulario, textvariable=nombre_var, width=40).grid(
+        Entrada(formulario, textvariable=nombre_var, width=40).grid(
             row=0, column=1, padx=5, pady=5
         )
         tk.Label(formulario, text="Apellido:", bg="white", anchor="e", width=20).grid(
             row=1, column=0, padx=5, pady=5
         )
-        tk.Entry(formulario, textvariable=apellido_var, width=40).grid(
+        Entrada(formulario, textvariable=apellido_var, width=40).grid(
             row=1, column=1, padx=5, pady=5
         )
         tk.Label(formulario, text="Email:", bg="white", anchor="e", width=20).grid(
             row=2, column=0, padx=5, pady=5
         )
-        tk.Entry(formulario, textvariable=email_var, width=40).grid(
+        Entrada(formulario, textvariable=email_var, width=40).grid(
             row=2, column=1, padx=5, pady=5
         )
         tk.Label(formulario, text="Edad:", bg="white", anchor="e", width=20).grid(
             row=3, column=0, padx=5, pady=5
         )
-        tk.Entry(formulario, textvariable=edad_var, width=40).grid(
+        Entrada(formulario, textvariable=edad_var, width=40).grid(
             row=3, column=1, padx=5, pady=5
         )
         tk.Label(formulario, text="Género:", bg="white", anchor="e", width=20).grid(
             row=4, column=0, padx=5, pady=5
         )
-        tk.Entry(formulario, textvariable=genero_var, width=40).grid(
+        Entrada(formulario, textvariable=genero_var, width=40).grid(
             row=4, column=1, padx=5, pady=5
         )
 
@@ -742,13 +748,9 @@ def abrir_ventana_principal():
                 parent=panel_contenedor,
             )
 
-        tk.Button(
+        Boton(
             contenedor_perfil,
-            text="Actualizar Información",
-            bg="#1976D2",
-            fg="white",
-            font=("Arial", 12, "bold"),
-            width=25,
+            text="Actualizar información",
             command=actualizar_info,
         ).pack(pady=20)
 
@@ -765,29 +767,47 @@ def abrir_ventana_principal():
         "Mi Perfil": lambda: mostrar_perfil(panel_derecho),
     }
 
-    def resaltar(event):
-        event.widget.config(bg="#E0E0E0")
+    tk.Label(menu_lateral, text="MENÚ", font=fuente(10, "bold"), bg=tema.SUPERFICIE,
+             fg=tema.TEXTO_SUAVE, anchor="w").pack(fill="x", padx=20, pady=(24, 8))
+    iconos = {
+        "Registro Diario": "✎",
+        "Análisis Estadístico": "◎",
+        "Visualizaciones": "▤",
+        "Simulación Dataset": "⚗",
+        "Mi Perfil": "☺",
+    }
+    items = {}
 
-    def restaurar(event):
-        event.widget.config(bg="white")
+    def pintar(opcion_activa):
+        for nombre, lbl in items.items():
+            activo = nombre == opcion_activa
+            lbl.config(bg=tema.SELECCION if activo else tema.SUPERFICIE,
+                       fg=tema.PRIMARIO if activo else tema.TEXTO,
+                       font=fuente(12, "bold" if activo else "normal"))
 
     def seleccionar_opcion(event, opcion):
+        pintar(opcion)
         opciones_menu_map[opcion]()
 
     for opcion in opciones_menu_map.keys():
         btn = tk.Label(
             menu_lateral,
-            text=opcion,
-            bg="white",
-            fg="black",
-            font=("Arial", 10),
+            text=f"  {iconos.get(opcion, '•')}   {opcion}",
+            bg=tema.SUPERFICIE,
+            fg=tema.TEXTO,
+            font=fuente(12),
             anchor="w",
-            padx=10,
+            padx=14,
+            pady=10,
+            cursor="hand2",
         )
-        btn.pack(fill="x", pady=2)
-        btn.bind("<Enter>", resaltar)
-        btn.bind("<Leave>", restaurar)
+        btn.pack(fill="x", padx=10, pady=1)
+        items[opcion] = btn
+        btn.bind("<Enter>", lambda e, o=opcion: e.widget.config(bg=tema.SELECCION))
+        btn.bind("<Leave>", lambda e, o=opcion: e.widget.config(
+            bg=tema.SELECCION if e.widget.cget("fg") == tema.PRIMARIO else tema.SUPERFICIE))
         btn.bind("<Button-1>", lambda event, o=opcion: seleccionar_opcion(event, o))
+    pintar("Registro Diario")
     # ===================================================================
     # --- MENÚ LATERAL RESTAURADO (FIN) ---
     # ===================================================================
@@ -798,59 +818,68 @@ def abrir_ventana_principal():
 
 def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
     ventana_registro = tk.Toplevel(ventana_padre)
-    ventana_registro.title("Registrar Usuario")
-    ventana_registro.geometry("450x450")
+    ventana_registro.title("Crear cuenta")
+    ventana_registro.geometry("480x640")
+    ventana_registro.configure(bg=tema.SUPERFICIE)
     ventana_registro.transient(ventana_padre)
     ventana_registro.grab_set()
 
     tk.Label(
         ventana_registro,
-        text="Complete sus Datos de Registro",
-        font=("Arial", 14, "bold"),
-        pady=10,
-    ).pack()
+        text="Crea tu cuenta",
+        font=fuente(22, "bold"),
+        bg=tema.SUPERFICIE,
+        fg=tema.TEXTO,
+    ).pack(anchor="w", padx=36, pady=(28, 2))
+    tk.Label(
+        ventana_registro,
+        text="Completa tus datos para empezar a registrar tus síntomas.",
+        font=fuente(12),
+        bg=tema.SUPERFICIE,
+        fg=tema.TEXTO_SUAVE,
+    ).pack(anchor="w", padx=36, pady=(0, 16))
 
-    canvas = tk.Canvas(ventana_registro)
-    canvas.pack(side="left", fill="both", expand=True)
-    scrollbar = ttk.Scrollbar(ventana_registro, orient="vertical", command=canvas.yview)
-    scrollbar.pack(side="right", fill="y")
-    canvas.configure(yscrollcommand=scrollbar.set)
-    form_registro = tk.Frame(canvas, padx=10, pady=10)
-    canvas.create_window((0, 0), window=form_registro, anchor="nw")
-    canvas.bind(
-        "<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
-    )
+    form_registro = tk.Frame(ventana_registro, bg=tema.SUPERFICIE, padx=36)
+    form_registro.pack(fill="both", expand=True)
+    form_registro.columnconfigure(0, weight=1)
+    form_registro.columnconfigure(1, weight=1)
 
     entradas = {}
     campos_registro = [
-        "Nombre de Usuario:",
-        "Contraseña:",
-        "Nombre:",
-        "Apellido:",
-        "Email:",
-        "Edad:",
-        "Género:",
+        "Nombre de usuario",
+        "Contraseña",
+        "Nombre",
+        "Apellido",
+        "Email",
+        "Edad",
+        "Género",
     ]
     claves = ["usuario", "contrasena", "nombre", "apellido", "email", "edad", "genero"]
+    posiciones = {
+        "usuario": (0, 0, 2), "contrasena": (2, 0, 2), "nombre": (4, 0, 1),
+        "apellido": (4, 1, 1), "email": (6, 0, 2), "edad": (8, 0, 1), "genero": (8, 1, 1),
+    }
     genero_var = tk.StringVar(value="-- Seleccionar --")
 
-    for i, (etiqueta, clave) in enumerate(zip(campos_registro, claves)):
-        tk.Label(form_registro, text=etiqueta, anchor="w", width=20).grid(
-            row=i, column=0, padx=5, pady=5
-        )
+    for etiqueta, clave in zip(campos_registro, claves):
+        fila, col, span = posiciones[clave]
+        pad = (0, 8) if col == 0 and span == 1 else (8, 0) if col == 1 else 0
+        Etiqueta(form_registro, etiqueta).grid(row=fila, column=col, columnspan=span,
+                                               sticky="w", padx=pad, pady=(8, 4))
         if clave == "genero":
             entrada = ttk.Combobox(
                 form_registro,
                 textvariable=genero_var,
                 values=["Femenino", "Masculino", "Otro"],
                 state="readonly",
-                width=28,
+                font=fuente(12),
             )
         else:
-            entrada = tk.Entry(form_registro, width=30)
+            entrada = Entrada(form_registro)
             if clave == "contrasena":
-                entrada.config(show="*")
-        entrada.grid(row=i, column=1, padx=5, pady=5)
+                entrada.config(show="•")
+        entrada.grid(row=fila + 1, column=col, columnspan=span, sticky="ew",
+                     padx=pad, ipady=6)
         entradas[clave] = entrada
 
     def guardar_registro():
@@ -903,14 +932,11 @@ def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
         entry_contrasena.delete(0, tk.END)
         entry_contrasena.insert(0, datos["contrasena"])
 
-    tk.Button(
+    Boton(
         form_registro,
-        text="Registrar y Volver",
-        bg="#4CAF50",
-        fg="white",
-        font=("Arial", 10, "bold"),
+        text="Crear cuenta",
         command=guardar_registro,
-    ).grid(row=len(campos_registro), column=0, columnspan=2, pady=20)
+    ).grid(row=10, column=0, columnspan=2, sticky="ew", pady=(28, 10))
 
 
 def abrir_ventana_login():
@@ -921,42 +947,57 @@ def abrir_ventana_login():
         pass
 
     ventana_login = tk.Tk()
-    ventana_login.title("MAC - Iniciar Sesión")
-    # -- ventana login zoomed --
-    # ventana_login.attributes("-zoomed", True)
-    ventana_login.geometry("800x400")
+    ventana_login.title("MAC - Iniciar sesión")
+    tema.configurar_estilos(ventana_login)
+    ventana_login.geometry("960x560")
     ventana_login.resizable(False, False)
 
-    frame_izquierdo = tk.Frame(ventana_login, width=400, height=400, bg="dark violet")
+    frame_izquierdo = tk.Frame(ventana_login, width=440, height=560, bg=tema.PRIMARIO_OSCURO)
     frame_izquierdo.pack(side="left", fill="both")
     frame_izquierdo.pack_propagate(False)
 
-    label_info = tk.Label(
-        frame_izquierdo,
+    bloque = tk.Frame(frame_izquierdo, bg=tema.PRIMARIO_OSCURO)
+    bloque.place(relx=0.12, rely=0.5, anchor="w")
+    tk.Label(bloque, text="MAC", font=fuente(44, "bold"), bg=tema.PRIMARIO_OSCURO,
+             fg="white").pack(anchor="w")
+    tk.Label(
+        bloque,
         text="Motor de Análisis de Correlación\npara Artritis Reumatoide",
-        font=("Arial", 16),
-        bg="dark violet",
-        fg="white",
-        justify="center",
-    )
-    label_info.place(relx=0.5, rely=0.5, anchor="center")
+        font=fuente(16),
+        bg=tema.PRIMARIO_OSCURO,
+        fg="#E9DDE7",
+        justify="left",
+    ).pack(anchor="w", pady=(4, 28))
+    for linea in ("Registra tus síntomas en menos de un minuto",
+                  "Recibe retroalimentación al instante",
+                  "Descubre qué factores influyen en tu dolor"):
+        fila = tk.Frame(bloque, bg=tema.PRIMARIO_OSCURO)
+        fila.pack(anchor="w", pady=5)
+        tk.Label(fila, text="●", font=fuente(10), bg=tema.PRIMARIO_OSCURO,
+                 fg=tema.ACENTO).pack(side="left")
+        tk.Label(fila, text=linea, font=fuente(12), bg=tema.PRIMARIO_OSCURO,
+                 fg="#E9DDE7").pack(side="left", padx=10)
 
-    frame_derecho = tk.Frame(ventana_login, width=400, height=400, bg="white")
+    frame_derecho = tk.Frame(ventana_login, width=520, height=560, bg=tema.SUPERFICIE)
     frame_derecho.pack(side="right", fill="both")
     frame_derecho.pack_propagate(False)
 
-    contenedor_formulario = tk.Frame(frame_derecho, bg="white")
+    contenedor_formulario = tk.Frame(frame_derecho, bg=tema.SUPERFICIE)
     contenedor_formulario.place(relx=0.5, rely=0.5, anchor="center")
 
-    tk.Label(contenedor_formulario, text="Usuario o Email", bg="white").pack(
-        pady=(10, 5)
-    )
-    entry_usuario = tk.Entry(contenedor_formulario, width=30)
-    entry_usuario.pack()
+    tk.Label(contenedor_formulario, text="Bienvenida de nuevo", font=fuente(24, "bold"),
+             bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w")
+    tk.Label(contenedor_formulario, text="Inicia sesión para continuar con tu registro.",
+             font=fuente(12), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(anchor="w", pady=(2, 24))
 
-    tk.Label(contenedor_formulario, text="Contraseña", bg="white").pack(pady=(10, 5))
-    entry_contrasena = tk.Entry(contenedor_formulario, show="*", width=30)
-    entry_contrasena.pack()
+    Etiqueta(contenedor_formulario, "Usuario o email").pack(anchor="w", pady=(0, 6))
+    entry_usuario = Entrada(contenedor_formulario, width=34)
+    entry_usuario.pack(fill="x", ipady=8)
+
+    Etiqueta(contenedor_formulario, "Contraseña").pack(anchor="w", pady=(16, 6))
+    entry_contrasena = Entrada(contenedor_formulario, show="•", width=34)
+    entry_contrasena.pack(fill="x", ipady=8)
+    entry_usuario.focus_set()
 
     def verificar_credenciales():
         global usuario_actual
@@ -972,21 +1013,16 @@ def abrir_ventana_login():
         else:
             messagebox.showerror("Error", "Usuario o contraseña incorrectos")
 
-    tk.Button(
+    Boton(
         contenedor_formulario,
         text="Ingresar",
-        bg="#1976D2",
-        fg="white",
-        width=20,
         command=verificar_credenciales,
-    ).pack(pady=20)
-    tk.Button(
+    ).pack(fill="x", pady=(26, 12))
+    ventana_login.bind("<Return>", lambda _e: verificar_credenciales())
+    Boton(
         contenedor_formulario,
         text="¿No tienes cuenta? Regístrate aquí",
-        fg="blue",
-        bg="white",
-        cursor="hand2",
-        borderwidth=0,
+        variante="enlace",
         command=lambda: abrir_ventana_registro(
             ventana_login, entry_usuario, entry_contrasena
         ),
