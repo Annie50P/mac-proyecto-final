@@ -41,8 +41,8 @@ Las limitaciones conocidas (por ejemplo, las contraseñas en texto plano y la pr
 Requiere **Python 3.9 o superior**.
 
 ```bash
-git clone https://github.com/Annie50P/SIC25-Pywaree.git
-cd SIC25-Pywaree
+git clone https://github.com/Annie50P/mac-proyecto-final.git
+cd mac-proyecto-final
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt    # para desarrollo: pip install -r requirements-dev.txt

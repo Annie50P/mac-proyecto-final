@@ -46,7 +46,7 @@ flowchart TB
 ## Flujo de desarrollo
 ```mermaid
 flowchart LR
-    DEV[Equipo + agentes de IA<br/>Claude Code] -->|rama feat/*| GH[GitHub<br/>Annie50P/SIC25-Pywaree]
+    DEV[Equipo + agentes de IA<br/>Claude Code] -->|rama feat/*| GH[GitHub<br/>Annie50P/mac-proyecto-final]
     GH -->|push / PR| CI[GitHub Actions ci.yml<br/>pytest en Python 3.10 y 3.12]
     CI -->|verde| REV[Revisión humana del PR]
     REV --> MAIN[main]

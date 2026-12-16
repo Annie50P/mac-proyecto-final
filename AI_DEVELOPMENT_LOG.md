@@ -19,7 +19,7 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 | Agente | Rol | Entregables |
 |---|---|---|
 | Directora (humana) | Define el tema, prioriza, revisa y aprueba el PR | Decisiones, revisión final |
-| Orquestador | Planifica, reparte el trabajo, integra, crea issues y PR | Issues #3–#9, PR, este log |
+| Orquestador | Planifica, reparte el trabajo, integra, crea issues y PR | Issues #1–#7, PR, este log |
 | Agente QA/Testing | Pruebas unitarias y de integración, CI, fixes de dependencias | `tests/`, `.github/workflows/ci.yml`, `requirements*.txt` |
 | Agente Documentador/Arquitecto | Specs, modelo de datos, diagramas, README, changelog | `specs/`, `README.md`, `CHANGELOG.md` |
 | Agente Revisor | Code review del PR antes de la aprobación humana | Comentario de revisión en el PR |
@@ -32,15 +32,16 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 | 16:40 | Orquestador | Corre el análisis por consola. Encuentra que la dieta antiinflamatoria sale con correlación **+0.21** con el dolor, lo contrario de lo esperado |
 | 16:50 | Directora | Lee la guía del proyecto final y elige MAC como proyecto y la prioridad: primero el repo, luego las láminas |
 | 16:52 | Orquestador | Crea la rama `feat/proyecto-final` y lanza en paralelo al Agente QA y al Agente Documentador, sin archivos compartidos para evitar conflictos |
-| 16:55 | Orquestador | Crea etiquetas (`agente-ia`, `humano`, …) y el backlog en issues #3–#9 |
+| 16:55 | Orquestador | Crea etiquetas (`agente-ia`, `humano`, …) y el backlog en issues #1–#7 |
 | 16:55 | Orquestador | Escribe `AGENTS.md` y este log |
 | 16:58 | Agente QA | Entrega 13 pruebas (100% de cobertura en `correlaciones.py`), CI y dependencias fijas. Encuentra la causa de la correlación de la dieta: en el notebook 01, `dolor += (dieta_numerico-1)*0.3` **suma** dolor con la dieta antiinflamatoria aunque el comentario dice lo contrario |
 | 16:58 | Agente QA | Encuentra que `estado_animo_score` del CSV (1–5, alto = mejor) se sobrescribe con otra escala (1–9, alto = peor): la correlación con el dolor pasa de −0.73 a +0.59 |
 | 17:00 | Orquestador | Verifica las pruebas en verde y hace el commit del Agente QA |
 | 17:04 | Agente Documentador | Entrega 7 specs, README y changelog. Encuentra que **4 de 8 gráficas fallaban** en la app (se les pasaba `df_numerico` sin `fecha` ni `dieta_tipo`) y que la prueba t, los notebooks 02, 04 y 05 y el panel de simulación no están implementados |
 | 17:06 | Orquestador | Corrige las gráficas (`df` en vez de `df_numerico`), agrega una prueba de regresión para las 8 gráficas (21 pruebas en verde) |
-| 17:15 | Agente Revisor | Revisa el PR: "Aprobar con comentarios", 8 hallazgos (ruta relativa en tests, docs desactualizadas, cobertura de `ui/`, variables sin usar, archivos de usuarios versionados). Se publica como comentario en el PR #10 |
-| 17:18 | Orquestador | Corrige los hallazgos 1–7; el 8 (contraseñas versionadas) queda en el issue #8 |
+| 17:15 | Agente Revisor | Revisa el PR: "Aprobar con comentarios", 8 hallazgos (ruta relativa en tests, docs desactualizadas, cobertura de `ui/`, variables sin usar, archivos de usuarios versionados). Se publica como comentario en el PR #8 |
+| 17:18 | Orquestador | Corrige los hallazgos 1–7; el 8 (contraseñas versionadas) queda en el issue #6 |
+| 17:10 | Directora | Por regla del curso, mueve el proyecto a un repo propio (`mac-proyecto-final`) con historial a su nombre: el código base entra como un solo commit (los créditos del equipo de 2025 siguen en el README), los commits de los agentes se copian tal cual y se recrean los issues y el PR (por eso cambian los números: #1–#7 y PR #8) |
 | — | Directora | Revisa y aprueba el PR |
 
 ## Prompts principales (resumidos)
@@ -55,7 +56,7 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 ## Qué se corrigió o controló a mano
 - Cada agente tuvo archivos exclusivos para no pisarse.
 - La revisión y la aprobación del PR quedan en manos de la directora.
-- La correlación de la dieta **no** se "arregló" con IA: el agente encontró la causa (un signo invertido en el simulador), pero el cambio exige regenerar el dataset y revisarlo con criterio clínico. Queda en el issue #9.
+- La correlación de la dieta **no** se "arregló" con IA: el agente encontró la causa (un signo invertido en el simulador), pero el cambio exige regenerar el dataset y revisarlo con criterio clínico. Queda en el issue #7.
 
 ## Cómo identificar el trabajo de agentes
 - Commits hechos con agentes llevan el trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` y el prefijo `[agente]`.
