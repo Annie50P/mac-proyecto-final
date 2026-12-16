@@ -8,7 +8,7 @@ Proyecto Final (Tópicos Especiales II).
 
 ### Added
 - Pruebas automatizadas con pytest para `analisis_datos/correlaciones.py` (`tests/`).
-- CI con GitHub Actions (`.github/workflows/ci.yml`) en Python 3.9 y 3.12, con permisos de solo lectura.
+- CI con GitHub Actions (`.github/workflows/ci.yml`) en Python 3.10 y 3.12, con permisos de solo lectura.
 - `requirements-dev.txt` (pytest, pytest-cov).
 - Especificaciones en `specs/`: outcome, architecture, data-model, business-rules, api, acceptance-criteria, known-issues.
 - README con instalación, ejecución, pruebas, estructura, índice de specs y créditos; este CHANGELOG.

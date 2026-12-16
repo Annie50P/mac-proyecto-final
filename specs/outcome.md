@@ -23,7 +23,7 @@ Una aplicación de escritorio (Python + Tkinter) que:
 | Tiempo de registro diario | < 60 s, 10 campos | 10 listas cerradas + 1 campo numérico |
 | Feedback | 100 % de los registros válidos reciben mensaje | Sí, en `generar_mensaje_retroalimentacion` |
 | Correlaciones clínicas coherentes | Signo esperado en sueño (−) y clima adverso (+) frente al dolor | Sueño −0.38, clima adverso +0.21. Dieta +0.21, con el signo invertido (ver `known-issues.md`) |
-| Pruebas automatizadas de la capa de análisis | Pasan en CI con Python 3.9 y 3.12 | `tests/test_correlaciones.py` (13 pruebas) + `.github/workflows/ci.yml` |
+| Pruebas automatizadas de la capa de análisis | Pasan en CI con Python 3.10 y 3.12 | `tests/test_correlaciones.py` (13 pruebas) + `tests/test_plots.py` (8) + `.github/workflows/ci.yml` |
 | Gráficas que se renderizan sin error | 8/8 | 4 de 8 fallan hoy (ver `known-issues.md` KI-01) |
 
 ## Fuera de alcance (pendiente)

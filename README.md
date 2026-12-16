@@ -61,7 +61,7 @@ Ejecútalo desde la raíz del repositorio, porque las rutas a `usuarios/` y `not
 pip install -r requirements-dev.txt
 pytest                # o: pytest --cov=analisis_datos
 ```
-Las pruebas (`tests/`) cubren la capa de análisis (`analisis_datos/correlaciones.py`). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.9 y 3.12.
+Las pruebas (`tests/`) cubren la capa de análisis (`analisis_datos/correlaciones.py`). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
 
 ## Estructura del repositorio
 ```
