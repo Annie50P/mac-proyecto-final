@@ -4,29 +4,34 @@
 Los pacientes con Artritis Reumatoide (AR) viven brotes de dolor, rigidez y fatiga que dependen de factores cotidianos (clima, dieta, sueño, estrés, actividad física). Sin un registro estructurado, ni el paciente ni el reumatólogo pueden distinguir qué factores acompañan a los días malos. La consulta se basa en recuerdos imprecisos.
 
 ## Usuarios
-| Usuario | Necesidad | Cómo la atiende MAC hoy |
+| Usuario | Necesidad | Cómo la atiende MAC |
 |---|---|---|
-| **Paciente con AR** | Registrar síntomas en menos de un minuto y recibir orientación inmediata | Login, formulario "Registro Diario" con listas cerradas y mensaje de retroalimentación al guardar |
-| **Reumatólogo** | Ver tendencias y correlaciones para ajustar el tratamiento | Paneles "Análisis Estadístico" y "Visualizaciones" con mapa de correlaciones, dispersión y boxplots |
+| **Paciente con AR** | Registrar síntomas en menos de un minuto y recibir orientación inmediata | Login, "Registro Diario" con listas cerradas y mensaje de retroalimentación al guardar |
+| **Reumatólogo** | Ver tendencias y correlaciones para ajustar el tratamiento | "Análisis Estadístico", "Visualizaciones" y "Reporte Visual" con explicaciones en lenguaje simple |
+
+MAC **no diagnostica ni receta**: muestra asociaciones. Correlación no es causalidad (el aviso aparece en el login).
 
 ## Resultado esperado
-Una aplicación de escritorio (Python + Tkinter) que:
-1. Simula un dataset clínico realista de 180 días (RF01, notebook `01_Simulacion_Dataset.ipynb`).
-2. Permite el registro diario por usuario con feedback inmediato (RF02, `main.py`).
-3. Calcula variables derivadas y la matriz de correlación de Pearson (RF03, `analisis_datos/correlaciones.py`).
-4. Muestra gráficas clínicas dentro de la ventana (RF04, `ui/analisis`, `ui/visualizacion`).
+Una aplicación de escritorio (Python + Tkinter) con 7 módulos:
+1. **Usuarios**: login y registro de cuenta en la misma ventana (`Interfaz/app.py`).
+2. **Perfil**: ver y actualizar datos (`Interfaz/tab_perfil.py`).
+3. **Registro diario** con feedback inmediato (RF02, `Interfaz/tab_registro.py`).
+4. **Análisis estadístico**: promedios, Pearson, prueba t, sueño vs fatiga e ISA (RF03, `analysis/stats.py`, `Interfaz/tabs_analisis.py`).
+5. **Visualizaciones** (RF04, `Interfaz/tabs_visualizaciones.py`).
+6. **Reporte Visual** con 8 gráficas y explicaciones (RF04, `Interfaz/tabs_reportes.py`).
+7. **Simulación** de un dataset clínico desde la app (RF01, `data/simulate.py`, `Interfaz/tabs_simulacion.py`).
 
 ## Métricas de éxito
-| Métrica | Meta | Estado actual |
+| Métrica | Meta | Estado (v1.2.0) |
 |---|---|---|
-| Dataset simulado | 90–180 días, sin nulos | 180 filas (2025-01-01 a 2025-06-29) |
+| Dataset simulado | 90–180 días, sin nulos | Se generan de 30 a 3650 días desde la app; 180 por defecto |
 | Tiempo de registro diario | < 60 s, 10 campos | 10 listas cerradas + 1 campo numérico |
-| Feedback | 100 % de los registros válidos reciben mensaje | Sí, en `generar_mensaje_retroalimentacion` |
-| Correlaciones clínicas coherentes | Signo esperado en sueño (−) y clima adverso (+) frente al dolor | Sueño −0.38, clima adverso +0.21. Dieta +0.21, con el signo invertido (ver `known-issues.md`) |
-| Pruebas automatizadas de la capa de análisis | Pasan en CI con Python 3.10 y 3.12 | `tests/test_correlaciones.py` (13 pruebas) + `tests/test_plots.py` (8) + `.github/workflows/ci.yml` |
-| Gráficas que se renderizan sin error | 8/8 | 4 de 8 fallan hoy (ver `known-issues.md` KI-01) |
+| Feedback | 100 % de los registros válidos reciben mensaje | Sí (`generar_mensaje_retroalimentacion`) |
+| Correlaciones clínicas coherentes | Dieta antiinflamatoria (−), buen ánimo (−) y clima adverso (+) frente al dolor | Simulación de 180 días: dieta −0.30, ánimo −0.67, clima adverso +0.18; prueba t p = 0.013 |
+| Pruebas automatizadas | Pasan en CI con Python 3.10 y 3.12 | 28 pruebas en `tests/` + `.github/workflows/ci.yml` |
+| Gráficas sin error | 8/8 en Reporte y Simulación | 8/8, dentro del panel |
 
 ## Fuera de alcance (pendiente)
-- La prueba t de Student (RF03) solo existe en el notebook 03; la app no la ejecuta.
-- El menú "Simulación Dataset" de la GUI es un panel vacío.
-- Los análisis de la GUI usan el dataset simulado, no los registros del usuario conectado.
+- Contraseñas con hash (KI-02, issue #6).
+- Exportar el reporte a PDF para llevarlo a la consulta.
+- Pruebas automatizadas de la GUI (KI-10).

@@ -1,36 +1,8 @@
 # Modelo de datos
 
-## 1. Dataset simulado: `notebooks/dataset_clinico_180dias.csv`
-180 filas, una por día (2025-01-01 a 2025-06-29), generado con `np.random.seed(42)` en `01_Simulacion_Dataset.ipynb`.
+Todos los datos de la app viven en la carpeta `data/`. Rutas definidas en `Interfaz/state.py`.
 
-| Columna | Tipo | Rango / valores observados |
-|---|---|---|
-| `fecha` | fecha `YYYY-MM-DD` | 2025-01-01 … 2025-06-29 |
-| `clima` | categórica | Soleado, Seco, Ventoso, Nublado, Lluvioso, Húmedo |
-| `temperatura_C` | float | 26.0 – 31.9 |
-| `actividad_fisica` | int 0/1 | 0 = no, 1 = sí |
-| `sueño` | categórica ordinal | Horrible, Malo, Ok, Bueno, Excelente |
-| `dieta_tipo` | categórica ordinal | Inflamatoria, Balanceada, Antiinflamatoria |
-| `rigidez_score` | int | 0 – 5 |
-| `dolor_score` | int | 0 – 5 |
-| `inflamacion_score` | int | 0 – 5 |
-| `fatiga_score` | int | 0 – 5 |
-| `estado_animo` | categórica | Feliz, Tranquilo, Optimista, Estresado, Ansioso, Irritable, Frustrado, Triste (en el dataset no aparece "Neutral") |
-| `estado_animo_score` | int | 1 – 5 (escala del simulador; `cargar_y_procesar` la **sobrescribe**, ver BR-04) |
-
-## 2. Variables derivadas (`analisis_datos/correlaciones.py`)
-| Variable | Regla | Rango |
-|---|---|---|
-| `clima_adverso` | 1 si `clima` ∈ {Lluvioso, Húmedo}, si no 0 | 0/1 |
-| `sueno_score` | Horrible 1, Malo 2, Ok 3, Bueno 4, Excelente 5 | 1–5 |
-| `dieta_score` | Inflamatoria 0, Balanceada 1, Antiinflamatoria 2 | 0–2 |
-| `estado_animo_score` | Feliz 1, Tranquilo 2, Optimista 3, Neutral 4, Estresado 5, Ansioso 6, Irritable 7, Frustrado 8, Triste 9 (mayor = peor) | 1–9 |
-| `ISA` (Índice de Síntomas Agregados) | media de dolor, inflamación, fatiga y rigidez | 0.0–5.0 |
-
-Una categoría desconocida queda como `NaN` (se usa `Series.map` + `pd.to_numeric(errors="coerce")`).
-`df_numerico` contiene solo estas columnas, si existen: temperatura_C, actividad_fisica, sueno_score, dieta_score, clima_adverso, rigidez_score, dolor_score, inflamacion_score, fatiga_score, estado_animo_score, ISA.
-
-## 3. Usuarios: `usuarios/usuarios.json`
+## 1. Usuarios: `data/usuarios.json`
 Diccionario `{ "<usuario>": { ... } }`. La clave es el nombre de usuario.
 
 | Campo | Tipo | Validación al registrar |
@@ -39,14 +11,51 @@ Diccionario `{ "<usuario>": { ... } }`. La clave es el nombre de usuario.
 | `nombre`, `apellido` | string | obligatorios |
 | `email` | string | debe contener "@" y "." |
 | `edad` | int | entero |
-| `genero` | string | Femenino, Masculino u Otro (en "Mi Perfil" es texto libre) |
+| `genero` | string | Femenino, Masculino u Otro |
 
-Si el archivo no existe o está corrupto, se usan `USUARIOS_PREDETERMINADOS` de `main.py`.
+Si el archivo no existe o está corrupto, se usan `USUARIOS_PREDETERMINADOS` de `Interfaz/app.py` (KI-03).
 
-## 4. Registros del usuario: `usuarios/datos/<usuario>_registros.csv`
-Se crea al guardar el primer registro (con encabezado). Cada registro posterior se agrega como una fila nueva. Tiene las mismas 11 primeras columnas que el dataset, **sin `estado_animo_score`**. `fecha` = fecha del sistema y `actividad_fisica` = 1 si se eligió "Sí". Los scores se guardan como texto "0"–"5". No se impide registrar dos veces el mismo día.
+## 2. Registros del usuario: `data/<usuario>_registros.csv`
+Lo escribe `Interfaz/tab_registro.py`. Se crea con encabezado al guardar el primer registro, y cada registro posterior se agrega como una fila nueva. No se impide registrar dos veces el mismo día (KI-09).
 
-## 5. Diagrama
+| Columna | Tipo | Valores |
+|---|---|---|
+| `fecha` | fecha `YYYY-MM-DD` | fecha del sistema |
+| `clima` | categórica | Soleado, Seco, Ventoso, Nublado, Lluvioso, Húmedo |
+| `temperatura_C` | float | número (acepta coma decimal) |
+| `actividad_fisica` | int 0/1 | 1 si se eligió "Sí" |
+| `sueño` | categórica ordinal | Horrible, Malo, Ok, Bueno, Excelente |
+| `dieta_tipo` | categórica ordinal | Inflamatoria, Balanceada, Antiinflamatoria |
+| `rigidez_score`, `dolor_score`, `inflamacion_score`, `fatiga_score` | int | 0 – 5 |
+| `estado_animo` | categórica | Feliz, Optimista, Tranquilo, Neutral, Estresado, Ansioso, Irritable, Frustrado, Triste |
+
+El usuario de demostración `andres` trae 90 días generados con `data/simulate.py`, para que los análisis tengan datos suficientes.
+
+## 3. Dataset simulado (`data/simulate.py`)
+`generar_dataset_simulado(dias=180, semilla=42)` devuelve un DataFrame con las mismas columnas del CSV de usuario. Es reproducible con la misma semilla. El clima sigue las estaciones de Panamá (seca y lluviosa). La pantalla de simulación acepta de 30 a 3650 días (KI-14).
+
+## 4. Variables derivadas (`analysis/stats.py`, `procesar_dataframe`)
+| Variable | Regla | Rango |
+|---|---|---|
+| `clima_adverso` | 1 si `clima` ∈ {Lluvioso, Húmedo}, si no 0 | 0/1 |
+| `sueno_score` | Horrible 1, Malo 2, Ok 3, Bueno 4, Excelente 5 | 1–5 |
+| `dieta_score` | Inflamatoria 0, Balanceada 1, Antiinflamatoria 2 | 0–2 |
+| `estado_animo_score` | Triste/Frustrado 1, Irritable/Ansioso 2, Estresado/Neutral 3, Tranquilo 4, Optimista/Feliz 5 (**mayor = mejor**). Si falta, 3 | 1–5 |
+| `ISA` (Índice de Síntomas Agregados) | media de dolor, inflamación, fatiga y rigidez | 0.0–5.0 |
+
+Se descartan las filas sin valores numéricos válidos en síntomas, actividad o temperatura.
+
+## 5. Resultados del análisis
+`procesar_dataframe(df)` devuelve `(df, df_num, matriz, info_t, corr_sueno_fatiga)`, o `None` si no hay datos válidos.
+
+| Resultado | Contenido |
+|---|---|
+| `df_num` | Columnas numéricas: temperatura_C, actividad_fisica, sueno_score, dieta_score, clima_adverso, los 4 síntomas, estado_animo_score, ISA |
+| `matriz` | Correlación de Pearson entre las columnas de `df_num` |
+| `info_t` | `{"t_stat", "p_val"}` de la prueba t de Welch: dolor con clima adverso vs clima normal. Con menos de 2 datos por grupo: t = 0, p = 1 |
+| `corr_sueno_fatiga` | Correlación entre el sueño del día anterior y la fatiga del día |
+
+## 6. Diagrama
 ```mermaid
 erDiagram
     USUARIO ||--o{ REGISTRO_DIARIO : "escribe en <usuario>_registros.csv"
@@ -72,26 +81,20 @@ erDiagram
         int fatiga_score
         string estado_animo
     }
-    DIA_SIMULADO {
-        date fecha PK
-        string clima
-        float temperatura_C
-        int actividad_fisica
-        string sueno
-        string dieta_tipo
-        int rigidez_score
-        int dolor_score
-        int inflamacion_score
-        int fatiga_score
-        string estado_animo
-        int estado_animo_score
-    }
-    DIA_SIMULADO ||--|| DIA_PROCESADO : "cargar_y_procesar"
+    REGISTRO_DIARIO ||--|| DIA_PROCESADO : "procesar_dataframe"
+    DATASET_SIMULADO ||--|| DIA_PROCESADO : "procesar_dataframe"
     DIA_PROCESADO {
         int clima_adverso
         int sueno_score
         int dieta_score
         int estado_animo_score
         float ISA
+    }
+    DIA_PROCESADO }o--|| RESULTADO : "agrega"
+    RESULTADO {
+        matrix pearson
+        float t_stat
+        float p_val
+        float corr_sueno_fatiga
     }
 ```

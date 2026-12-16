@@ -1,19 +1,21 @@
 # Problemas conocidos y deuda técnica
 
+Estado a la v1.2.0.
+
 | ID | Severidad | Problema (evidencia) | Propuesta |
 |---|---|---|---|
-| KI-01 | ✅ Resuelto | **(Resuelto en la v1.0.0, cubierto por `tests/test_plots.py`.) 4 de 8 gráficas fallaban en la GUI.** `crear_menu_graficas` pasa `df_numerico` (`main.py`, `plot_args=(df_numerico,)` y `set_plot(plot_func, df_numerico)`), que no tiene `fecha` ni `dieta_tipo`. Fallan Distribución del Dolor, Tendencia ISA, Sueño vs Fatiga y Dieta vs Fatiga. `PlotFrame` muestra el error en el eje | Pasar `df` (completo) a las gráficas. Agregar pruebas con backend `Agg` que llamen a cada función del registro |
-| KI-02 | Alta (SEC) | **Contraseñas en texto plano** en `usuarios/usuarios.json`, que además está versionado en git, y comparación directa en el login | Hashear con Argon2id (`argon2-cffi`) y guardar solo el hash. Sacar `usuarios.json` del repo (`.gitignore`) y regenerarlo con usuarios de demo. Como el historial ya expuso las contraseñas, cambiarlas |
-| KI-03 | Alta (SEC) | **Credenciales de prueba hardcodeadas** en `USUARIOS_PREDETERMINADOS` (`main.py` e `Interfaz/Int.py`) | Eliminarlas. Crear el primer usuario desde la pantalla de registro o con un script de semilla fuera del repo |
-| KI-04 | Media | **Correlación dieta–dolor +0.21, con el signo invertido.** En `01_Simulacion_Dataset.ipynb`: `dolor += (dieta_numerico[i]-1) * 0.3`, con `categorias = ['Inflamatoria','Balanceada','Antiinflamatoria']`. La dieta antiinflamatoria (índice 2) **suma** dolor, aunque el comentario dice que lo reduce. Lo mismo pasa en la inflamación (`+(dieta_numerico-1)*0.4`) | Invertir el signo (`(1 - dieta_numerico[i])`), regenerar el CSV y ajustar el umbral del test de integración |
-| KI-05 | Media | `main.py` ejecuta `abrir_ventana_login()` al importarse y mezcla lógica con GUI. Por eso no hay pruebas de GUI ni de `generar_mensaje_retroalimentacion` | Envolver el arranque en `if __name__ == "__main__":` y mover la lógica pura (feedback, validaciones) a un módulo `logica/` con pruebas |
-| KI-06 | Media | Los análisis usan siempre el dataset simulado (`DATOS_SIMULADOS`). Los registros del usuario no se analizan; `cargar_datos_usuario` está comentada | Usar `usuarios/datos/<usuario>_registros.csv` cuando tenga suficientes filas, o dejar elegir la fuente |
-| KI-07 | Media | Doble escala de ánimo: el CSV trae `estado_animo_score` 1–5 y `cargar_y_procesar` lo sobrescribe con 1–9. "Neutral" existe en la GUI pero no en el dataset | Documentar una sola escala y quitar la columna del simulador |
-| KI-08 | Baja | RF03 está incompleto: `ttest_ind` se importa en `correlaciones.py` pero no se usa, y la prueba t solo existe en el notebook 03 | Agregar `prueba_t(df, grupo, variable)` y mostrarla en "Análisis Estadístico" |
-| KI-09 | Baja | Validaciones débiles: email solo con "@" y "."; sin rango de temperatura; sin control de registros duplicados por día | Usar una regex básica de email, un rango plausible de temperatura y avisar si ya hay un registro hoy |
-| KI-10 | Baja | Código muerto o duplicado: `Interfaz/Int.py`, `plotframe.py` en la raíz (distinto de `ui/plotframe.py`), `ui/visualizacion/plot_fatiga.py` vacío, notebooks 02, 04 y 05 vacíos (0 bytes) | Eliminar o completar. Mover prototipos a `legacy/` |
-| KI-11 | Baja | `plot_sueno_vs_fatiga`, `plot_tendencia_isa` y `plot_dolor_tiempo` modifican el `df` recibido (agregan columnas) | Trabajar sobre `df.copy()` o sobre variables locales |
-| KI-12 | Baja | `seaborn.boxplot(palette=...)` sin `hue` emite `FutureWarning` en seaborn 0.13 | Pasar `hue=x, legend=False` |
-| KI-13 | Info | Datos personales: `usuarios.json` y `usuarios/datos/*.csv` contienen datos de salud de ejemplo versionados en git | Usar solo datos sintéticos y excluir `usuarios/datos/` del repo |
-
-Resueltos en 1.0.0: el `FutureWarning` de pandas por `Series.replace` (ahora se usa `Series.map`), `requirements.txt` con `tk` no instalable desde PyPI (ahora tiene versiones fijas), y la falta de `.gitignore`, pruebas y CI.
+| KI-01 | ✅ Resuelto (1.0.0) | 4 de 8 gráficas fallaban porque recibían `df_numerico` sin `fecha` ni `dieta_tipo` | Cubierto por `tests/test_plots.py` |
+| KI-02 | Alta (SEC) | **Contraseñas en texto plano** en `data/usuarios.json`, que está versionado, y comparación directa en el login (`Interfaz/app.py`) | Hashear con Argon2id (`argon2-cffi`) y guardar solo el hash. Sacar `usuarios.json` del repo y regenerarlo con usuarios de demo. Issue #6 |
+| KI-03 | Alta (SEC) | **Credenciales de demostración** en `USUARIOS_PREDETERMINADOS` (`Interfaz/app.py`) y precargadas en el login | Quitarlas antes de un uso real; crear el primer usuario desde la pantalla de registro |
+| KI-04 | ✅ Resuelto (1.2.0) | El dataset de los notebooks tenía el signo de la dieta invertido (+0.21). `data/simulate.py` lo genera con el signo correcto (dieta antiinflamatoria → menos dolor) | Cubierto por `test_dieta_antiinflamatoria_se_asocia_con_menos_dolor`. El notebook viejo conserva el error. Issue #7 |
+| KI-05 | ✅ Resuelto (1.2.0) | `main.py` abría la GUI al importarse | Ahora solo arranca dentro de `if __name__ == "__main__"` |
+| KI-06 | ✅ Resuelto (1.2.0) | Los análisis usaban siempre el dataset simulado | Cada pestaña analiza `data/<usuario>_registros.csv` del usuario conectado |
+| KI-07 | ✅ Resuelto (1.2.0) | Doble escala de ánimo (1–5 y 1–9) | Una sola escala 1–5, mayor = mejor (`analysis/stats.py`) |
+| KI-08 | ✅ Resuelto (1.2.0) | Faltaba la prueba t en la app | `procesar_dataframe` hace la prueba t de Welch y la muestran Análisis y Reporte |
+| KI-09 | Baja | Validaciones débiles: email solo con "@" y "."; sin rango de temperatura; se puede registrar dos veces el mismo día | Regex básica de email, rango plausible de temperatura y aviso si ya hay un registro hoy |
+| KI-10 | Baja | Sin pruebas de la GUI ni de `generar_mensaje_retroalimentacion` (`Interfaz/tab_registro.py`) | Mover la lógica del feedback a un módulo sin Tkinter y probarla |
+| KI-11 | Baja | `procesar_dataframe` captura cualquier excepción y devuelve `None`: la GUI muestra "Error al procesar datos" sin decir por qué | Capturar solo errores esperados y registrar el detalle (sin datos personales) |
+| KI-12 | Baja | `seaborn.barplot(ci=None)` y `boxplot(palette=...)` sin `hue` emiten avisos de obsolescencia en seaborn 0.13 | Usar `errorbar=None` y `hue=x, legend=False` |
+| KI-13 | Info | `data/usuarios.json` y `data/*_registros.csv` están versionados | Solo contienen datos sintéticos de demostración; excluirlos si se usan datos reales |
+| KI-14 | Baja | `generar_dataset_simulado` falla con menos de 20 días (`randint` con rango vacío). La pantalla exige un mínimo de 30, así que desde la app no ocurre | Validar el mínimo dentro de la función |
+| KI-15 | Baja | Código de la versión anterior (`analisis_datos/`, `ui/analisis`, `ui/visualizacion`, `plotframe.py`, `notebooks/`, `usuarios/`) sigue en el repo y con pruebas, pero la app ya no lo usa | Moverlo a `legacy/` o eliminarlo |

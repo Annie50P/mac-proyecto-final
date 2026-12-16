@@ -11,37 +11,40 @@ flowchart LR
 ```
 Cada paso vivía en un notebook o en un script separado. No había integración, pruebas ni versiones fijas de dependencias.
 
-## Versión final (Proyecto Final): aplicación por capas
+## Versión final (v1.2.0): aplicación modular por capas
+![Arquitectura final](../docs/arquitectura.png)
+
+Fuente editable: [`docs/arquitectura.drawio`](../docs/arquitectura.drawio) (se abre en app.diagrams.net).
+
 ```mermaid
 flowchart TB
-    subgraph GUI["Presentación: Tkinter (main.py)"]
-        L[Login / Registro] --> P[Ventana principal<br/>menú lateral]
-        P --> RD[Registro Diario]
-        P --> AE[Análisis Estadístico]
-        P --> VZ[Visualizaciones]
-        P --> PF[Mi Perfil]
+    subgraph GUI["Presentación: Tkinter (Interfaz/)"]
+        L[app.py<br/>Login + registro en la misma ventana] --> P[Ventana principal<br/>menu.py: menú lateral]
+        P --> RD[tab_registro.py<br/>Registro Diario + feedback]
+        P --> AE[tabs_analisis.py<br/>Promedios · correlaciones · prueba t]
+        P --> VZ[tabs_visualizaciones.py<br/>Promedios en barras]
+        P --> SM[tabs_simulacion.py<br/>Genera y analiza un dataset]
+        P --> RP[tabs_reportes.py<br/>Reporte Visual con explicaciones]
+        P --> PF[tab_perfil.py<br/>Mi Perfil]
+        T[ui/tema.py<br/>colores, fuentes, botones] -.estilo.-> GUI
     end
     subgraph AN["Análisis: pandas / scipy"]
-        CP[analisis_datos/correlaciones.py<br/>cargar_y_procesar]
+        ST[analysis/stats.py<br/>procesar_dataframe<br/>cargar_y_procesar_csv]
     end
-    subgraph PER["Persistencia: archivos locales"]
-        UJ[(usuarios/usuarios.json)]
-        UC[(usuarios/datos/&lt;usuario&gt;_registros.csv)]
-        DS[(notebooks/dataset_clinico_180dias.csv)]
-    end
-    subgraph VIS["Visualización: matplotlib / seaborn"]
-        PFR[ui/plotframe.py PlotFrame<br/>FigureCanvasTkAgg]
-        PA[ui/analisis PLOTS_ANALISIS]
-        PV[ui/visualizacion PLOTS_VISUALIZACION]
+    subgraph DAT["Datos"]
+        SIM[data/simulate.py<br/>generar_dataset_simulado]
+        UJ[(data/usuarios.json)]
+        UC[(data/&lt;usuario&gt;_registros.csv)]
     end
     L <--> UJ
     PF --> UJ
     RD -->|append| UC
-    AE & VZ --> CP
-    CP --> DS
-    AE --> PA --> PFR
-    VZ --> PV --> PFR
+    AE & RP --> ST
+    ST --> UC
+    VZ -->|lee| UC
+    SM --> SIM --> ST
 ```
+El usuario que inicia sesión se guarda en `Interfaz/state.py`, y cada pestaña analiza **sus propios registros**. Las gráficas se crean con `matplotlib.figure.Figure` y se incrustan con `FigureCanvasTkAgg`, así que se dibujan dentro del panel y no abren ventanas aparte.
 
 ## Flujo de desarrollo
 ```mermaid
@@ -56,15 +59,19 @@ Los agentes de IA trabajaron en paralelo con roles separados (pruebas/CI y docum
 ## Componentes
 | Componente | Responsabilidad |
 |---|---|
-| `main.py` | Punto de entrada. Login, registro de usuarios, perfil, formulario diario, feedback y menú de gráficas. Mantiene el estado global (`usuario_actual`, `USUARIOS_REGISTRADOS`) |
-| `analisis_datos/correlaciones.py` | Única función pura y testeable: lee el CSV, deriva variables y devuelve `(df, df_numerico, matriz_correlacion)` |
-| `ui/plotframe.py` | Contenedor reutilizable que incrusta una figura matplotlib en un `tk.Frame`. Si la función de graficado falla, muestra el error dentro del eje |
-| `ui/analisis`, `ui/visualizacion` | Funciones `plot_x(ax, df)` registradas en diccionarios nombre → función |
-| `notebooks/` | Generación del dataset (01) y exploración (03) |
-| `Interfaz/Int.py`, `plotframe.py` (raíz) | Prototipos anteriores. `main.py` no los usa |
+| `main.py` | Punto de entrada: solo llama a `Interfaz.app.abrir_ventana_login()` |
+| `Interfaz/app.py` | Login, registro de cuenta (en la misma ventana), ventana principal con encabezado y menú. Carga y guarda `data/usuarios.json` |
+| `Interfaz/menu.py` | Menú lateral con 6 opciones y la opción activa resaltada |
+| `Interfaz/state.py` | Usuario actual y rutas a `data/` |
+| `Interfaz/tab_*.py`, `Interfaz/tabs_*.py` | Una pestaña por módulo: registro diario, análisis, visualizaciones, simulación, reporte y perfil |
+| `analysis/stats.py` | Función pura y testeable: variables derivadas, ISA, matriz de Pearson, prueba t de Welch (dolor en clima adverso vs normal) y correlación sueño (T-1) vs fatiga (T) |
+| `data/simulate.py` | Genera un dataset clínico sintético reproducible (semilla), con clima estacional de Panamá |
+| `ui/tema.py` | Paleta, fuentes y componentes visuales (`Boton`, `Entrada`, `Etiqueta`) |
+| `analisis_datos/`, `ui/analisis`, `ui/visualizacion`, `notebooks/`, `usuarios/` | Versión anterior. La app ya no los usa; se conservan con sus pruebas como referencia (KI-15) |
 
 ## Decisiones
 - **Tkinter**: viene con Python, no requiere servidor y se distribuye fácil en un curso.
-- **Archivos JSON/CSV en lugar de una base de datos**: el alcance es de un solo usuario local. El CSV del usuario tiene el mismo esquema que el dataset para reutilizar `cargar_y_procesar`.
-- **Registro de plots en diccionarios**: el menú se construye solo con `plots_dict.keys()`. Para agregar una gráfica basta con registrar la función.
-- **Análisis separado de la GUI**: permite probar `correlaciones.py` con pytest sin pantalla. Las pruebas de GUI quedan pendientes.
+- **Archivos JSON/CSV en lugar de una base de datos**: el alcance es de un solo usuario local. El CSV del usuario tiene el mismo esquema que el dataset simulado, así que el mismo `procesar_dataframe` analiza ambos.
+- **Una pestaña por archivo**: cada módulo prometido vive en su propio archivo de `Interfaz/`, lo que permite trabajar y revisar cada uno por separado.
+- **Análisis separado de la GUI**: `analysis/stats.py` y `data/simulate.py` no importan Tkinter, por eso se prueban con pytest sin pantalla.
+- **Figuras fuera de `pyplot`**: con `plt.subplots()` macOS abría una ventana por gráfica; con `Figure` solo se dibujan en el panel.

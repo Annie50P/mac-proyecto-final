@@ -43,6 +43,10 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 | 17:18 | Orquestador | Corrige los hallazgos 1–7; el 8 (contraseñas versionadas) queda en el issue #6 |
 | 17:10 | Directora | Por regla del curso, mueve el proyecto a un repo propio (`mac-proyecto-final`) con historial a su nombre: el código base entra como un solo commit (los créditos del equipo de 2025 siguen en el README), los commits de los agentes se copian tal cual y se recrean los issues y el PR (por eso cambian los números: #1–#7 y PR #8) |
 | — | Directora | Revisa y aprueba el PR |
+| 17:42 | Directora | Detecta que faltaban módulos prometidos (prueba t, reportes, simulación) y recuerda que había otra versión más completa del proyecto |
+| 17:45 | Orquestador | Integra la versión completa, le aplica el tema visual, agrega Visualizaciones al menú, quita un usuario de prueba con un correo que podría ser real y agrega 7 pruebas. Una prueba encontró que el simulador falla con menos de 20 días; la pantalla ya lo impide (mínimo 30) |
+| 17:30 | Directora | Pide modernizar la UI para la demo |
+| 17:31 | Orquestador | Encuentra que su propio cambio de limpieza (hallazgo 7 del Agente Revisor) rompió los paneles de gráficas (`matriz_correlacion` sí se usaba) y que `-zoomed` no existe en macOS. Lo corrige junto con el tema nuevo (`ui/tema.py`) y verifica las pantallas con capturas |
 
 ## Prompts principales (resumidos)
 
@@ -62,6 +66,9 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 - Commits hechos con agentes llevan el trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` y el prefijo `[agente]`.
 - El commit base (`Base del proyecto MAC`) es humano.
 - Issues con la etiqueta `agente-ia` o `humano` según quién los ejecuta.
+
+## Lección aprendida
+- Una revisión de IA puede equivocarse: el Agente Revisor marcó como "sin usar" una variable que sí se usaba, y las pruebas no cubrían la GUI. Por eso la GUI se verificó con capturas antes de la demo.
 
 ## Limitaciones
 - No hay pruebas automatizadas de la GUI Tkinter; se verifica manualmente.

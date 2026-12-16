@@ -28,12 +28,17 @@ Desarrollar un sistema funcional en Python que:
 ---
 
 ## Funcionalidades actuales
-- **Login, registro y perfil** de usuario (persistencia en `usuarios/usuarios.json`).
-- **Registro diario** de síntomas (rigidez, dolor, inflamación y fatiga de 0 a 5; ánimo, sueño, dieta, clima, temperatura y actividad física) con **mensaje de retroalimentación** inmediato. Cada registro se guarda en `usuarios/datos/<usuario>_registros.csv`.
-- **Análisis estadístico**: variables derivadas (clima adverso, scores de sueño, dieta y ánimo, ISA) y matriz de correlación de Pearson.
-- **Visualizaciones** dentro de la ventana: heatmap de correlaciones, dispersión y boxplots.
+- **Usuarios**: login y registro de cuenta en la misma ventana (`data/usuarios.json`).
+- **Mi Perfil**: ver y actualizar los datos personales.
+- **Registro diario** de síntomas (rigidez, dolor, inflamación y fatiga de 0 a 5; ánimo, sueño, dieta, clima, temperatura y actividad física) con **mensaje de retroalimentación** inmediato. Cada registro se guarda en `data/<usuario>_registros.csv`.
+- **Análisis estadístico**: promedios de síntomas, correlaciones de Pearson con el dolor, **prueba t** (dolor con clima adverso vs normal), sueño del día anterior vs fatiga e ISA.
+- **Visualizaciones** de los promedios.
+- **Reporte Visual**: 8 gráficas con explicaciones en lenguaje simple para llevar a la consulta.
+- **Simulación**: genera y analiza un dataset clínico de 30 a 3650 días desde la app.
 
-Las limitaciones conocidas (por ejemplo, las contraseñas en texto plano y la prueba t sin implementar) están en [specs/known-issues.md](specs/known-issues.md).
+> MAC **no diagnostica ni receta**: muestra asociaciones entre factores y síntomas. Correlación ≠ causalidad.
+
+Las limitaciones conocidas (por ejemplo, las contraseñas en texto plano) están en [specs/known-issues.md](specs/known-issues.md).
 
 ---
 
@@ -54,43 +59,51 @@ pip install -r requirements.txt    # para desarrollo: pip install -r requirement
 ```bash
 python main.py
 ```
-Ejecútalo desde la raíz del repositorio, porque las rutas a `usuarios/` y `notebooks/` son relativas. Si no tienes un usuario, créalo con "¿No tienes cuenta? Regístrate aquí".
+Para la demo, el login trae precargado el usuario `andres` / `1234`, que tiene 90 días de registros simulados. También puedes crear una cuenta con "¿No tienes cuenta? Regístrate aquí".
 
 ## Pruebas
 ```bash
 pip install -r requirements-dev.txt
-pytest                # o: pytest --cov=analisis_datos
+pytest
 ```
-Las 21 pruebas (`tests/`) cubren la capa de análisis (`analisis_datos/correlaciones.py`, 13 pruebas) y las 8 gráficas registradas (`tests/test_plots.py`). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
+Las 28 pruebas de `tests/` cubren la simulación y la estadística de la app (`test_stats_simulacion.py`, 7 pruebas), además de la capa de análisis y las gráficas de la versión anterior (21 pruebas). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
+
+## Arquitectura
+![Arquitectura final](docs/arquitectura.png)
+
+Detalle en [specs/architecture.md](specs/architecture.md). Fuente editable del diagrama: [docs/arquitectura.drawio](docs/arquitectura.drawio).
 
 ## Estructura del repositorio
 ```
-main.py                     # Punto de entrada: GUI Tkinter (login, registro diario, perfil, gráficas)
-analisis_datos/
-  correlaciones.py          # cargar_y_procesar(): variables derivadas + matriz de correlación
-ui/
-  plotframe.py              # PlotFrame: matplotlib incrustado en Tkinter
-  analisis/                 # PLOTS_ANALISIS (dolor en el tiempo, heatmap)
-  visualizacion/            # PLOTS_VISUALIZACION (ISA, sueño, estrés, dieta, clima, ejercicio)
-notebooks/
-  01_Simulacion_Dataset.ipynb   # RF01: genera dataset_clinico_180dias.csv
-  03_Analisis_Correlaciones.ipynb
-  dataset_clinico_180dias.csv
-usuarios/
-  usuarios.json             # perfiles de usuario
-  datos/<usuario>_registros.csv
+main.py                     # Punto de entrada: abre el login
+Interfaz/
+  app.py                    # Login, registro de cuenta y ventana principal
+  menu.py, state.py         # Menú lateral y usuario conectado
+  tab_registro.py           # Registro diario + feedback
+  tabs_analisis.py          # Promedios, correlaciones, prueba t
+  tabs_visualizaciones.py
+  tabs_simulacion.py        # Genera y analiza un dataset
+  tabs_reportes.py          # Reporte Visual
+  tab_perfil.py
+analysis/stats.py           # procesar_dataframe(): variables, ISA, Pearson, prueba t
+data/
+  simulate.py               # generar_dataset_simulado()
+  usuarios.json             # usuarios de demostración
+  <usuario>_registros.csv
+ui/tema.py                  # colores, fuentes y botones
+docs/                       # diagrama de arquitectura (png + drawio)
 tests/                      # pytest
 specs/                      # especificaciones del proyecto
-Interfaz/Int.py, plotframe.py   # prototipos anteriores (no los usa main.py)
+analisis_datos/, ui/analisis, ui/visualizacion, notebooks/, usuarios/   # versión anterior (KI-15)
 ```
 
 ## Especificaciones (`specs/`)
 | Documento | Contenido |
 |---|---|
 | [outcome.md](specs/outcome.md) | Problema, usuarios, resultado esperado y métricas |
-| [architecture.md](specs/architecture.md) | Arquitectura original y final, flujo de desarrollo y decisiones |
+| [architecture.md](specs/architecture.md) | Arquitectura original y final (con diagrama), flujo de desarrollo y decisiones |
 | [data-model.md](specs/data-model.md) | Esquema del dataset, variables derivadas, JSON de usuarios y CSV por usuario |
-| [business-rules.md](specs/business-rules.md) | Reglas BR-01…BR-22 (mapeos, ISA, feedback, validaciones, login) |
+| [business-rules.md](specs/business-rules.md) | Reglas BR-01…BR-28 (mapeos, ISA, feedback, validaciones, login) |
 | [api.md](specs/api.md) | API interna de los módulos y contrato de las gráficas |
 | [acceptance-criteria.md](specs/acceptance-criteria.md) | Criterios Given/When/Then por RF01–RF04 y cobertura |
 | [known-issues.md](specs/known-issues.md) | Riesgos, deuda técnica y propuestas |
