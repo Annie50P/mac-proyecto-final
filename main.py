@@ -536,7 +536,7 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
         ).pack(expand=True)
         return
 
-    df, df_numerico, matriz_correlacion = cargar_y_procesar(ruta_datos)
+    df, _, _ = cargar_y_procesar(ruta_datos)
     if matriz_correlacion.isna().all().all():
         tk.Label(
             frame_grafico,

@@ -39,7 +39,8 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 | 17:00 | Orquestador | Verifica las pruebas en verde y hace el commit del Agente QA |
 | 17:04 | Agente Documentador | Entrega 7 specs, README y changelog. Encuentra que **4 de 8 gráficas fallaban** en la app (se les pasaba `df_numerico` sin `fecha` ni `dieta_tipo`) y que la prueba t, los notebooks 02, 04 y 05 y el panel de simulación no están implementados |
 | 17:06 | Orquestador | Corrige las gráficas (`df` en vez de `df_numerico`), agrega una prueba de regresión para las 8 gráficas (21 pruebas en verde) |
-| — | Agente Revisor | Revisa el diff del PR |
+| 17:15 | Agente Revisor | Revisa el PR: "Aprobar con comentarios", 8 hallazgos (ruta relativa en tests, docs desactualizadas, cobertura de `ui/`, variables sin usar, archivos de usuarios versionados). Se publica como comentario en el PR #10 |
+| 17:18 | Orquestador | Corrige los hallazgos 1–7; el 8 (contraseñas versionadas) queda en el issue #8 |
 | — | Directora | Revisa y aprueba el PR |
 
 ## Prompts principales (resumidos)

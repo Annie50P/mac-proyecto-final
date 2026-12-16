@@ -22,4 +22,4 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements-dev.txt
       - name: Ejecutar pruebas
-        run: pytest --cov=analisis_datos --cov-report=term-missing
+        run: pytest --cov=analisis_datos --cov=ui --cov-report=term-missing

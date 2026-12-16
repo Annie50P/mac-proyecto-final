@@ -33,7 +33,7 @@ Desarrollar un sistema funcional en Python que:
 - **Análisis estadístico**: variables derivadas (clima adverso, scores de sueño, dieta y ánimo, ISA) y matriz de correlación de Pearson.
 - **Visualizaciones** dentro de la ventana: heatmap de correlaciones, dispersión y boxplots.
 
-Las limitaciones conocidas (por ejemplo, 4 gráficas que hoy fallan y las contraseñas en texto plano) están en [specs/known-issues.md](specs/known-issues.md).
+Las limitaciones conocidas (por ejemplo, las contraseñas en texto plano y la prueba t sin implementar) están en [specs/known-issues.md](specs/known-issues.md).
 
 ---
 
@@ -61,7 +61,7 @@ Ejecútalo desde la raíz del repositorio, porque las rutas a `usuarios/` y `not
 pip install -r requirements-dev.txt
 pytest                # o: pytest --cov=analisis_datos
 ```
-Las pruebas (`tests/`) cubren la capa de análisis (`analisis_datos/correlaciones.py`). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
+Las 21 pruebas (`tests/`) cubren la capa de análisis (`analisis_datos/correlaciones.py`, 13 pruebas) y las 8 gráficas registradas (`tests/test_plots.py`). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
 
 ## Estructura del repositorio
 ```

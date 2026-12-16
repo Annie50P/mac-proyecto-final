@@ -10,6 +10,10 @@ Proyecto Final (Tópicos Especiales II).
 - Pruebas automatizadas con pytest para `analisis_datos/correlaciones.py` (`tests/`).
 - CI con GitHub Actions (`.github/workflows/ci.yml`) en Python 3.10 y 3.12, con permisos de solo lectura.
 - `requirements-dev.txt` (pytest, pytest-cov).
+- `tests/test_plots.py`: prueba de regresión que dibuja las 8 gráficas.
+
+### Fixed
+- 4 de 8 gráficas fallaban en la GUI: ahora reciben el `df` completo en vez de `df_numerico` (KI-01).
 - Especificaciones en `specs/`: outcome, architecture, data-model, business-rules, api, acceptance-criteria, known-issues.
 - README con instalación, ejecución, pruebas, estructura, índice de specs y créditos; este CHANGELOG.
 - `.gitignore` (`__pycache__/`, `*.pyc`, `.venv/`, `.pytest_cache/`, `.coverage`).

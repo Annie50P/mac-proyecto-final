@@ -1,4 +1,6 @@
 """Regresión KI-01: todas las gráficas registradas deben dibujarse con el df completo."""
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -14,7 +16,7 @@ TODAS = {**PLOTS_ANALISIS, **PLOTS_VISUALIZACION}
 
 @pytest.fixture(scope="module")
 def df():
-    df, _, _ = cargar_y_procesar("notebooks/dataset_clinico_180dias.csv")
+    df, _, _ = cargar_y_procesar(Path(__file__).resolve().parent.parent / "notebooks" / "dataset_clinico_180dias.csv")
     return df
 
 

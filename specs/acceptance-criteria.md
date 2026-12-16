@@ -29,5 +29,5 @@ Leyenda: **[AUTO]** cubierto por `tests/test_correlaciones.py` (pytest, corre en
 ## RF04 – Visualización
 - **AC-04.1 [MANUAL]** *Given* el panel "Análisis Estadístico", *when* se elige "Mapa de Correlaciones", *then* se ve el heatmap anotado.
 - **AC-04.2 [MANUAL]** *Given* "Visualizaciones", *when* se elige Estrés vs Dolor, Clima vs Rigidez o Ejercicio vs ISA, *then* se ve la gráfica.
-- **AC-04.3 [MANUAL, hoy falla]** Distribución del Dolor, Tendencia ISA, Sueño vs Fatiga y Dieta vs Fatiga muestran el texto "Error al generar la gráfica" (KI-01).
-- **AC-04.4 [PENDIENTE]** No hay pruebas automatizadas de las funciones de graficado (podrían probarse con el backend `Agg`).
+- **AC-04.3 [AUTO]** Distribución del Dolor, Tendencia ISA, Sueño vs Fatiga y Dieta vs Fatiga se dibujan sin error (KI-01 resuelto).
+- **AC-04.4 [AUTO]** `tests/test_plots.py` dibuja las 8 gráficas registradas con el backend `Agg`.
