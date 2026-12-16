@@ -9,6 +9,13 @@ matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
+
+
+def _subplots(figsize):
+    """Figura fuera de pyplot: se dibuja solo dentro del panel, sin abrir ventanas aparte."""
+    fig = Figure(figsize=figsize)
+    return fig, fig.subplots()
 
 from .state import ruta_csv_actual
 from analysis.stats import cargar_y_procesar_csv
@@ -88,7 +95,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
              font=fuente(17, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=18, padx=20, anchor="w")
 
     # 1) Heatmap correlaciones
-    fig1, ax1 = plt.subplots(figsize=(10, 8))
+    fig1, ax1 = _subplots(figsize=(10, 8))
     sns.heatmap(matriz, annot=True, fmt=".2f", cmap="coolwarm", ax=ax1)
     ax1.set_title("Matriz de correlación entre variables clínicas")
     _fig_to_tk(marco, fig1, "Matriz de correlación",
@@ -97,7 +104,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
 
     # 2) Dolor según clima adverso (boxplot)
     if "clima_adverso" in df.columns and "dolor_score" in df.columns:
-        fig2, ax2 = plt.subplots(figsize=(6.4, 5))
+        fig2, ax2 = _subplots(figsize=(6.4, 5))
         sns.boxplot(x='clima_adverso', y='dolor_score', data=df, ax=ax2)
         ax2.set_title(f"Dolor según el clima adverso (p-valor t-test = {t_clima.get('p_val', 1.0):.4f})")
         ax2.set_xlabel("Clima adverso (1 = Sí, 0 = No)")
@@ -110,7 +117,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
         x = df['sueno_score'].shift(1)
         y = df['fatiga_score']
         mask = ~x.isna() & ~y.isna()
-        fig3, ax3 = plt.subplots(figsize=(6.4, 5))
+        fig3, ax3 = _subplots(figsize=(6.4, 5))
         ax3.scatter(x[mask], y[mask], alpha=0.7)
         ax3.set_title(f"Sueño (día anterior) vs Fatiga (hoy) · r = {corr_sf:.2f}")
         ax3.set_xlabel("Sueño (día anterior)")
@@ -121,7 +128,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
 
     # 4) Evolución temporal dolor y fatiga
     if "fecha" in df.columns and "dolor_score" in df.columns and "fatiga_score" in df.columns:
-        fig4, ax4 = plt.subplots(figsize=(10, 5))
+        fig4, ax4 = _subplots(figsize=(10, 5))
         ax4.plot(df['fecha'], df['dolor_score'], label="Dolor", linewidth=2)
         ax4.plot(df['fecha'], df['fatiga_score'], label="Fatiga", linewidth=2)
         ax4.set_title("Evolución temporal del dolor y la fatiga")
@@ -132,7 +139,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
 
     # 5) Distribución del estado de ánimo
     if "estado_animo_score" in df.columns:
-        fig5, ax5 = plt.subplots(figsize=(6.4, 4.2))
+        fig5, ax5 = _subplots(figsize=(6.4, 4.2))
         sns.histplot(df['estado_animo_score'], bins=10, kde=True, ax=ax5)
         ax5.set_title("Distribución del estado de ánimo")
         ax5.set_xlabel("Puntaje de ánimo"); ax5.set_ylabel("Frecuencia")
@@ -141,7 +148,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
 
     # 6) Dolor promedio por tipo de dieta
     if "dieta_tipo" in df.columns and "dolor_score" in df.columns:
-        fig6, ax6 = plt.subplots(figsize=(6.4, 4.2))
+        fig6, ax6 = _subplots(figsize=(6.4, 4.2))
         sns.barplot(x='dieta_tipo', y='dolor_score', data=df, estimator=np.mean, ci=None, ax=ax6)
         ax6.set_title("Dolor promedio según tipo de dieta")
         ax6.set_xlabel("Tipo de dieta"); ax6.set_ylabel("Promedio de dolor")
@@ -150,7 +157,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
 
     # 7) Actividad física vs dolor
     if "actividad_fisica" in df.columns and "dolor_score" in df.columns:
-        fig7, ax7 = plt.subplots(figsize=(6.4, 5))
+        fig7, ax7 = _subplots(figsize=(6.4, 5))
         sns.scatterplot(x='actividad_fisica', y='dolor_score', data=df, ax=ax7)
         ax7.set_title("Actividad física vs nivel de dolor")
         ax7.set_xlabel("Actividad física (0 = No, 1 = Sí)"); ax7.set_ylabel("Dolor")
@@ -160,7 +167,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
     # 8) Top 5 correlaciones con el dolor (barras)
     if "dolor_score" in matriz.columns:
         top_corr = _top_corr(matriz, "dolor_score", k=5)
-        fig8, ax8 = plt.subplots(figsize=(7.2, 4))
+        fig8, ax8 = _subplots(figsize=(7.2, 4))
         pal = sns.color_palette("mako", n_colors=len(top_corr))
         sns.barplot(x=top_corr.values, y=top_corr.index, palette=pal, ax=ax8)
         ax8.set_title("Top 5 variables más correlacionadas con el dolor")
