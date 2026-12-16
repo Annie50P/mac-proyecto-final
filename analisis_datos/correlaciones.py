@@ -14,15 +14,15 @@ def cargar_y_procesar(ruta_csv):
 
     # Sueño
     mapeo_sueno = {"Horrible": 1, "Malo": 2, "Ok": 3, "Bueno": 4, "Excelente": 5}
-    df["sueno_score"] = pd.to_numeric(df["sueño"].replace(mapeo_sueno), errors="coerce")
+    df["sueno_score"] = pd.to_numeric(df["sueño"].map(mapeo_sueno), errors="coerce")
 
     # Dieta
     mapeo_dieta = {"Inflamatoria": 0, "Balanceada": 1, "Antiinflamatoria": 2}
-    df["dieta_score"] = pd.to_numeric(df["dieta_tipo"].replace(mapeo_dieta), errors="coerce")
+    df["dieta_score"] = pd.to_numeric(df["dieta_tipo"].map(mapeo_dieta), errors="coerce")
 
     # Estado de ánimo
     mapeo_animo = {"Feliz": 1, "Tranquilo": 2, "Optimista": 3, "Neutral": 4, "Estresado": 5, "Ansioso": 6, "Irritable": 7, "Frustrado": 8, "Triste": 9}
-    df["estado_animo_score"] = pd.to_numeric(df["estado_animo"].replace(mapeo_animo), errors="coerce")
+    df["estado_animo_score"] = pd.to_numeric(df["estado_animo"].map(mapeo_animo), errors="coerce")
 
     # ISA (Índice de Síntomas Agregados)
     columnas_sintomas = [
