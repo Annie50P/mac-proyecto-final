@@ -5,7 +5,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [1.1.0] - 2026-12-16
 ### Changed
-- Interfaz moderna: paleta y tipografía nuevas (`ui/tema.py`), login en dos paneles, registro de cuenta en una sola vista, encabezado y menú lateral con opción activa resaltada.
+- Interfaz moderna: paleta y tipografía nuevas (`ui/tema.py`), login en dos paneles con el registro de cuenta dentro de la misma ventana, encabezado y menú lateral con opción activa resaltada.
 - Botones como etiquetas con hover: en macOS `tk.Button` ignora el color de fondo y el texto quedaba invisible.
 
 ### Fixed

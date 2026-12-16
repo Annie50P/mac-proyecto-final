@@ -816,33 +816,33 @@ def abrir_ventana_principal():
     ventana_principal.mainloop()
 
 
-def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
-    ventana_registro = tk.Toplevel(ventana_padre)
-    ventana_registro.title("Crear cuenta")
-    ventana_registro.geometry("480x640")
-    ventana_registro.configure(bg=tema.SUPERFICIE)
-    ventana_registro.transient(ventana_padre)
-    ventana_registro.grab_set()
+def mostrar_formulario_registro(contenedor, al_volver):
+    """Formulario de registro dentro del panel derecho del login (misma ventana).
+
+    al_volver(usuario, contrasena) vuelve al login; con datos, los precarga.
+    """
+    for widget in contenedor.winfo_children():
+        widget.destroy()
 
     tk.Label(
-        ventana_registro,
+        contenedor,
         text="Crea tu cuenta",
-        font=fuente(22, "bold"),
+        font=fuente(24, "bold"),
         bg=tema.SUPERFICIE,
         fg=tema.TEXTO,
-    ).pack(anchor="w", padx=36, pady=(28, 2))
+    ).pack(anchor="w")
     tk.Label(
-        ventana_registro,
+        contenedor,
         text="Completa tus datos para empezar a registrar tus síntomas.",
         font=fuente(12),
         bg=tema.SUPERFICIE,
         fg=tema.TEXTO_SUAVE,
-    ).pack(anchor="w", padx=36, pady=(0, 16))
+    ).pack(anchor="w", pady=(2, 10))
 
-    form_registro = tk.Frame(ventana_registro, bg=tema.SUPERFICIE, padx=36)
-    form_registro.pack(fill="both", expand=True)
-    form_registro.columnconfigure(0, weight=1)
-    form_registro.columnconfigure(1, weight=1)
+    form_registro = tk.Frame(contenedor, bg=tema.SUPERFICIE)
+    form_registro.pack(fill="x")
+    form_registro.columnconfigure(0, weight=1, uniform="col")
+    form_registro.columnconfigure(1, weight=1, uniform="col")
 
     entradas = {}
     campos_registro = [
@@ -856,16 +856,18 @@ def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
     ]
     claves = ["usuario", "contrasena", "nombre", "apellido", "email", "edad", "genero"]
     posiciones = {
-        "usuario": (0, 0, 2), "contrasena": (2, 0, 2), "nombre": (4, 0, 1),
-        "apellido": (4, 1, 1), "email": (6, 0, 2), "edad": (8, 0, 1), "genero": (8, 1, 1),
+        "usuario": (0, 0), "contrasena": (0, 1), "nombre": (2, 0), "apellido": (2, 1),
+        "email": (4, 0, 2), "edad": (6, 0), "genero": (6, 1),
     }
     genero_var = tk.StringVar(value="-- Seleccionar --")
 
     for etiqueta, clave in zip(campos_registro, claves):
-        fila, col, span = posiciones[clave]
-        pad = (0, 8) if col == 0 and span == 1 else (8, 0) if col == 1 else 0
-        Etiqueta(form_registro, etiqueta).grid(row=fila, column=col, columnspan=span,
-                                               sticky="w", padx=pad, pady=(8, 4))
+        fila, col, *resto = posiciones[clave]
+        span = resto[0] if resto else 1
+        pad = 0 if span == 2 else ((0, 6) if col == 0 else (6, 0))
+        Etiqueta(form_registro, etiqueta).grid(
+            row=fila, column=col, columnspan=span, sticky="w", padx=pad, pady=(8, 4)
+        )
         if clave == "genero":
             entrada = ttk.Combobox(
                 form_registro,
@@ -881,6 +883,7 @@ def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
         entrada.grid(row=fila + 1, column=col, columnspan=span, sticky="ew",
                      padx=pad, ipady=6)
         entradas[clave] = entrada
+    entradas["usuario"].focus_set()
 
     def guardar_registro():
         datos = {
@@ -897,22 +900,22 @@ def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
             messagebox.showerror(
                 "Error",
                 "Por favor, complete todos los campos.",
-                parent=ventana_registro,
+                parent=contenedor,
             )
             return
         if datos["usuario"] in USUARIOS_REGISTRADOS:
             messagebox.showerror(
-                "Error", "El nombre de usuario ya existe.", parent=ventana_registro
+                "Error", "El nombre de usuario ya existe.", parent=contenedor
             )
             return
         if "@" not in datos["email"] or "." not in datos["email"]:
-            messagebox.showerror("Error", "Email inválido.", parent=ventana_registro)
+            messagebox.showerror("Error", "Email inválido.", parent=contenedor)
             return
         try:
             datos["edad"] = int(datos["edad"])
         except ValueError:
             messagebox.showerror(
-                "Error", "La edad debe ser un número.", parent=ventana_registro
+                "Error", "La edad debe ser un número.", parent=contenedor
             )
             return
 
@@ -923,20 +926,21 @@ def abrir_ventana_registro(ventana_padre, entry_usuario, entry_contrasena):
         messagebox.showinfo(
             "Registro Exitoso",
             f"Usuario '{usuario_reg}' registrado. Ya puedes iniciar sesión.",
-            parent=ventana_registro,
+            parent=contenedor,
         )
-        ventana_registro.destroy()
-
-        entry_usuario.delete(0, tk.END)
-        entry_usuario.insert(0, usuario_reg)
-        entry_contrasena.delete(0, tk.END)
-        entry_contrasena.insert(0, datos["contrasena"])
+        al_volver(usuario_reg, datos["contrasena"])
 
     Boton(
-        form_registro,
+        contenedor,
         text="Crear cuenta",
         command=guardar_registro,
-    ).grid(row=10, column=0, columnspan=2, sticky="ew", pady=(28, 10))
+    ).pack(fill="x", pady=(22, 10))
+    Boton(
+        contenedor,
+        text="← Ya tengo cuenta, iniciar sesión",
+        variante="enlace",
+        command=lambda: al_volver("", ""),
+    ).pack()
 
 
 def abrir_ventana_login():
@@ -949,10 +953,10 @@ def abrir_ventana_login():
     ventana_login = tk.Tk()
     ventana_login.title("MAC - Iniciar sesión")
     tema.configurar_estilos(ventana_login)
-    ventana_login.geometry("960x560")
+    ventana_login.geometry("980x640")
     ventana_login.resizable(False, False)
 
-    frame_izquierdo = tk.Frame(ventana_login, width=440, height=560, bg=tema.PRIMARIO_OSCURO)
+    frame_izquierdo = tk.Frame(ventana_login, width=440, height=640, bg=tema.PRIMARIO_OSCURO)
     frame_izquierdo.pack(side="left", fill="both")
     frame_izquierdo.pack_propagate(False)
 
@@ -978,56 +982,64 @@ def abrir_ventana_login():
         tk.Label(fila, text=linea, font=fuente(12), bg=tema.PRIMARIO_OSCURO,
                  fg="#E9DDE7").pack(side="left", padx=10)
 
-    frame_derecho = tk.Frame(ventana_login, width=520, height=560, bg=tema.SUPERFICIE)
+    frame_derecho = tk.Frame(ventana_login, width=540, height=640, bg=tema.SUPERFICIE)
     frame_derecho.pack(side="right", fill="both")
     frame_derecho.pack_propagate(False)
 
-    contenedor_formulario = tk.Frame(frame_derecho, bg=tema.SUPERFICIE)
-    contenedor_formulario.place(relx=0.5, rely=0.5, anchor="center")
+    contenedor_formulario = tk.Frame(frame_derecho, bg=tema.SUPERFICIE, width=400)
+    contenedor_formulario.place(relx=0.5, rely=0.5, anchor="center", width=400)
 
-    tk.Label(contenedor_formulario, text="Bienvenida de nuevo", font=fuente(24, "bold"),
-             bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w")
-    tk.Label(contenedor_formulario, text="Inicia sesión para continuar con tu registro.",
-             font=fuente(12), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(anchor="w", pady=(2, 24))
-
-    Etiqueta(contenedor_formulario, "Usuario o email").pack(anchor="w", pady=(0, 6))
-    entry_usuario = Entrada(contenedor_formulario, width=34)
-    entry_usuario.pack(fill="x", ipady=8)
-
-    Etiqueta(contenedor_formulario, "Contraseña").pack(anchor="w", pady=(16, 6))
-    entry_contrasena = Entrada(contenedor_formulario, show="•", width=34)
-    entry_contrasena.pack(fill="x", ipady=8)
-    entry_usuario.focus_set()
-
-    def verificar_credenciales():
+    def mostrar_login(usuario="", contrasena=""):
         global usuario_actual
-        usuario = entry_usuario.get()
-        contrasena = entry_contrasena.get()
-        if (
-            usuario in USUARIOS_REGISTRADOS
-            and USUARIOS_REGISTRADOS[usuario]["contrasena"] == contrasena
-        ):
-            usuario_actual = usuario
-            ventana_login.destroy()
-            abrir_ventana_principal()
-        else:
-            messagebox.showerror("Error", "Usuario o contraseña incorrectos")
+        ventana_login.unbind("<Return>")
+        for widget in contenedor_formulario.winfo_children():
+            widget.destroy()
 
-    Boton(
-        contenedor_formulario,
-        text="Ingresar",
-        command=verificar_credenciales,
-    ).pack(fill="x", pady=(26, 12))
-    ventana_login.bind("<Return>", lambda _e: verificar_credenciales())
-    Boton(
-        contenedor_formulario,
-        text="¿No tienes cuenta? Regístrate aquí",
-        variante="enlace",
-        command=lambda: abrir_ventana_registro(
-            ventana_login, entry_usuario, entry_contrasena
-        ),
-    ).pack()
+        tk.Label(contenedor_formulario, text="Bienvenida de nuevo", font=fuente(24, "bold"),
+                 bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w")
+        tk.Label(contenedor_formulario, text="Inicia sesión para continuar con tu registro.",
+                 font=fuente(12), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(anchor="w", pady=(2, 24))
 
+        Etiqueta(contenedor_formulario, "Usuario o email").pack(anchor="w", pady=(0, 6))
+        entry_usuario = Entrada(contenedor_formulario)
+        entry_usuario.pack(fill="x", ipady=8)
+        entry_usuario.insert(0, usuario)
+
+        Etiqueta(contenedor_formulario, "Contraseña").pack(anchor="w", pady=(16, 6))
+        entry_contrasena = Entrada(contenedor_formulario, show="•")
+        entry_contrasena.pack(fill="x", ipady=8)
+        entry_contrasena.insert(0, contrasena)
+        (entry_contrasena if usuario else entry_usuario).focus_set()
+
+        def verificar_credenciales():
+            global usuario_actual
+            usuario = entry_usuario.get()
+            contrasena = entry_contrasena.get()
+            if (
+                usuario in USUARIOS_REGISTRADOS
+                and USUARIOS_REGISTRADOS[usuario]["contrasena"] == contrasena
+            ):
+                usuario_actual = usuario
+                ventana_login.destroy()
+                abrir_ventana_principal()
+            else:
+                messagebox.showerror("Error", "Usuario o contraseña incorrectos")
+
+        Boton(
+            contenedor_formulario,
+            text="Ingresar",
+            command=verificar_credenciales,
+        ).pack(fill="x", pady=(26, 12))
+        ventana_login.bind("<Return>", lambda _e: verificar_credenciales())
+        Boton(
+            contenedor_formulario,
+            text="¿No tienes cuenta? Regístrate aquí",
+            variante="enlace",
+            command=lambda: (ventana_login.unbind("<Return>"),
+                             mostrar_formulario_registro(contenedor_formulario, mostrar_login)),
+        ).pack()
+
+    mostrar_login()
     ventana_login.mainloop()
 
 
