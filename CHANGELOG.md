@@ -29,12 +29,12 @@ Proyecto Final (Tópicos Especiales II).
 Versión inicial (SIC 2025), del 6 al 9 de octubre de 2025.
 
 ### Added
-- Notebook de simulación clínica de 180 días y `dataset_clinico_180dias.csv` (Annie50P).
-- Transformación a valores numéricos y análisis de correlaciones, después extraído a `analisis_datos/correlaciones.py` (Annie50P).
-- Gráficas en ventanas Tkinter con matplotlib y `requirements.txt` inicial (ArlandBarrera, PR #1).
-- Interfaz base, registro de usuarios desde el login, botón de cerrar sesión y campos del registro diario (gomezxm).
-- Actualización de perfil, mensajes de retroalimentación, persistencia de usuarios en JSON y CSV de registros por usuario (Annie50P).
-- Menús de gráficas con los registros `PLOTS_ANALISIS` y `PLOTS_VISUALIZACION` (ArlandBarrera, PR #2).
+- Notebook de simulación clínica de 180 días y `dataset_clinico_180dias.csv`.
+- Transformación a valores numéricos y análisis de correlaciones, después extraído a `analisis_datos/correlaciones.py`.
+- Gráficas en ventanas Tkinter con matplotlib y `requirements.txt` inicial.
+- Interfaz base, registro de usuarios desde el login, botón de cerrar sesión y campos del registro diario.
+- Actualización de perfil, mensajes de retroalimentación, persistencia de usuarios en JSON y CSV de registros por usuario.
+- Menús de gráficas con los registros `PLOTS_ANALISIS` y `PLOTS_VISUALIZACION`.
 
 ### Known issues
 - Algunas gráficas no funcionan (reconocido en el commit `a562b17`). Ver `specs/known-issues.md`.

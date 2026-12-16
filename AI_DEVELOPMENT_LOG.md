@@ -60,7 +60,7 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 
 ## Cómo identificar el trabajo de agentes
 - Commits hechos con agentes llevan el trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` y el prefijo `[agente]`.
-- Los commits del equipo de 2025 (Annie50P, ArlandBarrera, gomezxm) son humanos.
+- El commit base (`Base del proyecto MAC`) es humano.
 - Issues con la etiqueta `agente-ia` o `humano` según quién los ejecuta.
 
 ## Limitaciones

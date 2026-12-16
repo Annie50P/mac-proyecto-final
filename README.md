@@ -98,9 +98,5 @@ Interfaz/Int.py, plotframe.py   # prototipos anteriores (no los usa main.py)
 ## Desarrollo asistido por IA
 En el Proyecto Final se usaron agentes de IA (Claude Code) en paralelo para las pruebas, el CI y la documentación. Todo cambio pasó por revisión humana. El registro de prompts, decisiones y verificaciones está en [AI_DEVELOPMENT_LOG.md](AI_DEVELOPMENT_LOG.md). Los cambios por versión están en [CHANGELOG.md](CHANGELOG.md).
 
-## Equipo
-| Integrante (GitHub) | Aportes principales (según `git log`) |
-|---|---|
-| **Ana Aparicio** ([Annie50P](https://github.com/Annie50P)) | Simulación del dataset, transformación a valores numéricos y correlaciones; campos de registro, perfil, mensajes de retroalimentación, persistencia de usuarios y CSV por usuario; Proyecto Final |
-| **ArlandBarrera** | Gráficas en ventanas (Tkinter + matplotlib), `PlotFrame`, lógica para mostrar gráficas, requirements |
-| **gomezxm** | Interfaz base, registro en el login, cierre de sesión, campos del registro diario |
+## Autora
+Ana Aparicio ([Annie50P](https://github.com/Annie50P))
