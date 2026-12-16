@@ -38,5 +38,13 @@
         "email": "marius@mail.com",
         "edad": 68,
         "genero": "Masculino"
+    },
+    "annie": {
+        "contrasena": "patricia05",
+        "nombre": "ana",
+        "apellido": "aparicio",
+        "email": "aparicioana01@gmail.com",
+        "edad": 23,
+        "genero": "Femenino"
     }
 }

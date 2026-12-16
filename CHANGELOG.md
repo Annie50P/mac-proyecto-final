@@ -3,6 +3,19 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-16
+### Added
+- Versión completa de la app (`Interfaz/`, `analysis/stats.py`, `data/simulate.py`): prueba t (dolor en clima adverso vs normal), correlación sueño del día anterior vs fatiga, promedios de síntomas, **Reporte Visual** con explicaciones, **Simulación de dataset** desde la app y aviso "correlación ≠ causalidad".
+- "Visualizaciones" agregado al menú (el módulo existía pero no estaba enlazado).
+- `tests/test_stats_simulacion.py`: 7 pruebas de simulación y estadística.
+
+### Changed
+- `main.py` ahora solo lanza `Interfaz.app`. El tema visual de la v1.1.0 se aplicó a todas las pestañas.
+- El análisis usa los registros del usuario que inició sesión. El usuario de prueba `andres` trae 90 días simulados para la demo.
+
+### Fixed
+- En esta versión la dieta antiinflamatoria y el buen ánimo se asocian con menos dolor (signo correcto; cierra el problema del issue #7 en la app).
+
 ## [1.1.0] - 2026-12-16
 ### Changed
 - Interfaz moderna: paleta y tipografía nuevas (`ui/tema.py`), login en dos paneles con el registro de cuenta dentro de la misma ventana, encabezado y menú lateral con opción activa resaltada.
