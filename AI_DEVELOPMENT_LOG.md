@@ -37,7 +37,8 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 | 16:58 | Agente QA | Entrega 13 pruebas (100% de cobertura en `correlaciones.py`), CI y dependencias fijas. Encuentra la causa de la correlación de la dieta: en el notebook 01, `dolor += (dieta_numerico-1)*0.3` **suma** dolor con la dieta antiinflamatoria aunque el comentario dice lo contrario |
 | 16:58 | Agente QA | Encuentra que `estado_animo_score` del CSV (1–5, alto = mejor) se sobrescribe con otra escala (1–9, alto = peor): la correlación con el dolor pasa de −0.73 a +0.59 |
 | 17:00 | Orquestador | Verifica las pruebas en verde y hace el commit del Agente QA |
-| — | Agente Documentador | Entrega specs, README y changelog |
+| 17:04 | Agente Documentador | Entrega 7 specs, README y changelog. Encuentra que **4 de 8 gráficas fallaban** en la app (se les pasaba `df_numerico` sin `fecha` ni `dieta_tipo`) y que la prueba t, los notebooks 02, 04 y 05 y el panel de simulación no están implementados |
+| 17:06 | Orquestador | Corrige las gráficas (`df` en vez de `df_numerico`), agrega una prueba de regresión para las 8 gráficas (21 pruebas en verde) |
 | — | Agente Revisor | Revisa el diff del PR |
 | — | Directora | Revisa y aprueba el PR |
 
