@@ -552,7 +552,7 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
     plot_frame = PlotFrame(
         frame_grafico,
         plot_func=plot_func_inicial,
-        plot_args=(df_numerico,),
+        plot_args=(df,),
         bg="white",
     )
     plot_frame.pack(fill="both", expand=True)
@@ -564,7 +564,7 @@ def crear_menu_graficas(panel_contenedor, plots_dict, titulo_general, ruta_datos
         if not plot_func:
             return
         titulo_grafica.config(text=seleccion)
-        plot_frame.set_plot(plot_func, df_numerico)
+        plot_frame.set_plot(plot_func, df)
 
     combo_graficas.bind("<<ComboboxSelected>>", actualizar_grafica)
 # -------------------------------------------------------------------
