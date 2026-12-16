@@ -14,6 +14,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - El análisis usa los registros del usuario que inició sesión. El usuario de prueba `andres` trae 90 días simulados para la demo.
 
 ### Fixed
+- Simulación y Reporte Visual ya no abren una ventana por cada gráfica (macOS).
+- README, specs y modelo de datos actualizados a la estructura nueva; diagrama de arquitectura final en `docs/`.
 - En esta versión la dieta antiinflamatoria y el buen ánimo se asocian con menos dolor (signo correcto; cierra el problema del issue #7 en la app).
 
 ## [1.1.0] - 2026-12-16

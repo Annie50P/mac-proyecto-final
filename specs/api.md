@@ -1,5 +1,36 @@
 # API interna
 
+## API actual (v1.2.0)
+
+### `analysis.stats`
+```python
+procesar_dataframe(df: pd.DataFrame) -> tuple[df, df_num, matriz, info_t, corr_sueno_fatiga] | None
+cargar_y_procesar_csv(ruta_csv: str) -> mismo resultado | None
+```
+- `info_t = {"t_stat": float, "p_val": float}`: prueba t de Welch del dolor, clima adverso vs normal (BR-24).
+- `corr_sueno_fatiga: float`: sueño (T-1) vs fatiga (T) (BR-25).
+- Devuelve `None` si no quedan filas válidas o si ocurre un error (KI-11). **Modifica el `df` recibido**; pasar `df.copy()` si se quiere conservar.
+
+### `data.simulate`
+```python
+generar_dataset_simulado(dias=180, semilla=42, guardar_csv=False, ruta_csv=None) -> pd.DataFrame
+```
+Mismas columnas que `data/<usuario>_registros.csv`. Requiere `dias >= 20` (KI-14).
+
+### `Interfaz`
+| Función | Qué hace |
+|---|---|
+| `app.abrir_ventana_login()` | Abre el login (punto de entrada que llama `main.py`) |
+| `app.mostrar_formulario_registro(contenedor, al_volver)` | Dibuja el registro de cuenta dentro del panel del login |
+| `app.abrir_ventana_principal()` | Encabezado, menú lateral y panel de contenido |
+| `menu.construir_menu(panel, menu_lateral)` | Crea las 6 opciones del menú |
+| `mostrar_*(panel_contenedor)` | Cada pestaña limpia el panel y dibuja su contenido: `mostrar_registro_diario`, `mostrar_analisis_estadistico`, `mostrar_visualizaciones`, `mostrar_simulacion_dataset`, `mostrar_reportes`, `mostrar_perfil` |
+| `state.set_usuario_actual(nombre)`, `get_usuario_actual()`, `ruta_csv_actual()`, `ruta_usuarios_json()` | Usuario conectado y rutas de `data/` |
+
+---
+
+## API de la versión anterior (la app ya no la usa, KI-15)
+
 MAC **no expone una API HTTP**: es una aplicación de escritorio. Este documento describe la API entre módulos de Python.
 
 ## `analisis_datos.correlaciones`
