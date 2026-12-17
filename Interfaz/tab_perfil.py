@@ -37,14 +37,17 @@ def mostrar_perfil(panel_contenedor: tk.Frame):
         "genero": "",
     })
 
-    cont = tk.Frame(panel_contenedor, bg="white")
-    cont.place(relx=0.5, rely=0.1, anchor="n")
-
-    tk.Label(cont, text="Información de Mi Perfil",
-             font=fuente(17, "bold"), bg="white").pack(pady=10)
-
-    form = tk.Frame(cont, bg="white", padx=20, pady=10)
-    form.pack()
+    cuerpo = tema.pagina(panel_contenedor, "Mi perfil", "Tus datos personales. Se usan solo dentro de esta app.", scroll=False)
+    cont = tema.tarjeta(cuerpo)
+    cabecera = tk.Frame(cont, bg=tema.SUPERFICIE); cabecera.pack(fill="x", pady=(0, 18))
+    iniciales = ((datos.get("nombre", "") or usuario or "?")[:1] + (datos.get("apellido", "") or "")[:1]).upper()
+    tk.Label(cabecera, text=iniciales, font=fuente(20, "bold"), bg=tema.PRIMARIO, fg="white", width=3, pady=10).pack(side="left")
+    info = tk.Frame(cabecera, bg=tema.SUPERFICIE); info.pack(side="left", padx=16)
+    tk.Label(info, text=f"{datos.get('nombre', '')} {datos.get('apellido', '')}".strip() or usuario,
+             font=fuente(17, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w")
+    tk.Label(info, text=f"@{usuario}", font=fuente(12), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(anchor="w")
+    form = tk.Frame(cont, bg=tema.SUPERFICIE)
+    form.pack(fill="x")
 
     # Vars
     nombre_var   = tk.StringVar(value=datos.get("nombre", ""))
@@ -61,10 +64,11 @@ def mostrar_perfil(panel_contenedor: tk.Frame):
         ("Género:", genero_var),
     ]
     for i, (txt, var) in enumerate(campos):
-        tk.Label(form, text=txt, bg="white", anchor="e", width=20)\
-          .grid(row=i, column=0, padx=5, pady=5)
-        Entrada(form, textvariable=var, width=40)\
-          .grid(row=i, column=1, padx=5, pady=5)
+        f, c = (i // 2) * 2, i % 2
+        tk.Label(form, text=txt.rstrip(":"), font=fuente(11, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE)\
+          .grid(row=f, column=c, sticky="w", padx=(0, 28), pady=(0, 6))
+        Entrada(form, textvariable=var, width=34)\
+          .grid(row=f + 1, column=c, sticky="w", padx=(0, 28), pady=(0, 16), ipady=6)
 
     def guardar():
         try:
@@ -89,6 +93,4 @@ def mostrar_perfil(panel_contenedor: tk.Frame):
         except ValueError as e:
             messagebox.showerror("Error de Validación", str(e), parent=panel_contenedor)
 
-    Boton(cont, text="Actualizar Información",
-              bg="#1976D2", fg="white", font=fuente(13, "bold"),
-              width=25, command=guardar).pack(pady=20)
+    Boton(cont, text="Guardar cambios", font=fuente(13, "bold"), command=guardar).pack(anchor="w", pady=(6, 0))

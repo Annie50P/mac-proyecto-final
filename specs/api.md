@@ -11,6 +11,17 @@ cargar_y_procesar_csv(ruta_csv: str) -> mismo resultado | None
 - `corr_sueno_fatiga: float`: sueño (T-1) vs fatiga (T) (BR-25).
 - Devuelve `None` si no quedan filas válidas o si ocurre un error (KI-11). **Modifica el `df` recibido**; pasar `df.copy()` si se quiere conservar.
 
+### `analysis.insights`
+```python
+generar_hallazgos(df, p_clima=1.0) -> list[dict]   # claves: clave, titulo, cifra, texto, tono, efecto
+tendencia_mensual(df) -> float | None             # % de cambio del ISA, 30 días vs 30 anteriores
+```
+
+### `analysis.reporte_pdf`
+```python
+generar_pdf(ruta, paciente, df, matriz, hallazgos, p_clima, corr_sf) -> ruta
+```
+
 ### `data.simulate`
 ```python
 generar_dataset_simulado(dias=180, semilla=42, guardar_csv=False, ruta_csv=None) -> pd.DataFrame

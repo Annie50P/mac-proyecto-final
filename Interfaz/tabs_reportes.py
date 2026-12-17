@@ -38,22 +38,21 @@ def linea_explicacion_corr(variable: str, r: float) -> str:
     direccion = "positiva" if r >= 0 else "negativa"
     return f"• {variable}: r = {r:.2f} → relación {nivel} {direccion}."
 
-def _fig_to_tk(frame_parent: tk.Frame, fig: plt.Figure, titulo: str, comentario: str | None = None):
-    """Inserta una figura matplotlib dentro de un frame Tkinter con título y comentario."""
-    caja = tk.Frame(frame_parent, bg="white")
-    caja.pack(fill="x", padx=20, pady=15)
-
+def _fig_to_tk(frame_parent: tk.Frame, fig, titulo: str, comentario: str | None = None):
+    """Inserta una figura matplotlib en una tarjeta con título y comentario."""
+    marco_t = tk.Frame(frame_parent, bg=tema.SUPERFICIE, highlightthickness=1, highlightbackground=tema.BORDE, highlightcolor=tema.BORDE)
+    marco_t.pack(fill="x", padx=36, pady=(0, 18))
+    caja = tk.Frame(marco_t, bg=tema.SUPERFICIE); caja.pack(fill="both", expand=True, padx=24, pady=20)
     if titulo:
-        tk.Label(caja, text=titulo, font=fuente(14, "bold"), fg=tema.PRIMARIO, bg="white").pack(anchor="w", pady=(0,8))
-
+        tk.Label(caja, text=titulo, font=fuente(15, "bold"), fg=tema.TEXTO, bg=tema.SUPERFICIE).pack(anchor="w", pady=(0, 8))
+    fig.patch.set_facecolor(tema.SUPERFICIE)
     lienzo = FigureCanvasTkAgg(fig, master=caja)
     lienzo.draw()
-    widget = lienzo.get_tk_widget()
-    widget.pack(fill="both", expand=True)
-
+    lienzo.get_tk_widget().configure(highlightthickness=0)
+    lienzo.get_tk_widget().pack(fill="both", expand=True)
     if comentario:
-        tk.Label(caja, text=comentario, font=fuente(11), bg="white", fg=tema.TEXTO_SUAVE, wraplength=900, justify="left")\
-          .pack(anchor="w", pady=(6,0))
+        tk.Label(caja, text=comentario, font=fuente(11), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE, wraplength=900, justify="left")\
+          .pack(anchor="w", pady=(8, 0))
 
 def _top_corr(matriz: pd.DataFrame, col: str, k: int = 5) -> pd.Series:
     if col not in matriz.columns:
@@ -64,35 +63,24 @@ def _top_corr(matriz: pd.DataFrame, col: str, k: int = 5) -> pd.Series:
 # ---- Tab principal ----
 
 def mostrar_reportes(panel_contenedor: tk.Frame):
-    for w in panel_contenedor.winfo_children():
-        w.destroy()
-
+    marco = tema.pagina(panel_contenedor, "Reporte visual",
+                        "Tus 8 gráficas clave con su interpretación, listas para conversar con tu reumatólogo.")
     nombre_archivo = ruta_csv_actual()
     if not os.path.exists(nombre_archivo):
-        tk.Label(panel_contenedor, text="No hay datos del usuario.\nRegistra tus síntomas o usa la pestaña de simulación.",
-                 font=fuente(15), fg="gray", bg="white", justify="center").pack(expand=True, pady=50)
+        tema.vacio(marco, "No hay datos del usuario.\nRegistra tus síntomas o usa la pestaña de simulación.")
         return
-
     res = cargar_y_procesar_csv(nombre_archivo)
     if res is None:
-        tk.Label(panel_contenedor, text="Error al procesar datos. Verifica el CSV.", font=fuente(15),
-                 fg="red", bg="white").pack(expand=True, pady=50)
+        tema.vacio(marco, "No se pudieron procesar los datos. Verifica tus registros.")
         return
-
     df, df_num, matriz, t_clima, corr_sf = res
-
-    # scroll
-    canvas = tk.Canvas(panel_contenedor, bg="white")
-    scrollbar = ttk.Scrollbar(panel_contenedor, orient="vertical", command=canvas.yview)
-    marco = tk.Frame(canvas, bg="white")
-    scrollbar.pack(side="right", fill="y")
-    canvas.pack(side="left", fill="both", expand=True)
-    canvas.create_window((0, 0), window=marco, anchor="nw")
-    canvas.configure(yscrollcommand=scrollbar.set)
-    marco.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-
-    tk.Label(marco, text="Reporte Visual e Interpretativo",
-             font=fuente(17, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=18, padx=20, anchor="w")
+    pval = t_clima.get("p_val", 1.0)
+    tema.fila_kpis(marco, [
+        (str(len(df)), "Registros analizados", f"{df['fecha'].min():%d/%m/%Y} – {df['fecha'].max():%d/%m/%Y}", tema.PRIMARIO),
+        (f"{pval:.3f}", "p-valor clima", "significativo" if pval < 0.05 else "no significativo",
+         tema.EXITO if pval < 0.05 else tema.TEXTO_SUAVE),
+        (f"{corr_sf:.2f}", "Sueño ayer → fatiga hoy", "correlación", "#6A4C93"),
+    ])
 
     # 1) Heatmap correlaciones
     fig1, ax1 = _subplots(figsize=(10, 8))
@@ -176,12 +164,7 @@ def mostrar_reportes(panel_contenedor: tk.Frame):
                    "Estas son las señales lineales más fuertes en tus datos. Úsalas como punto de partida para hipótesis.")
 
     # 9) Bloque de explicaciones breve (dolor, fatiga, ánimo, ISA)
-    explicaciones = tk.Frame(marco, bg=tema.FONDO)
-    explicaciones.pack(fill="x", padx=20, pady=15)
-    tk.Label(explicaciones, text="💡 Cómo leer las correlaciones",
-             font=fuente(14, "bold"), bg=tema.FONDO).pack(anchor="w", pady=(10,6))
-    tk.Label(explicaciones, text=(
-        "• r va de -1 a 1. Positivo: cuando sube A, tiende a subir B. Negativo: cuando sube A, tiende a bajar B.\n"
-        "• Magnitud: |r| ≤ 0.10 muy débil; ≤ 0.30 débil; ≤ 0.50 moderada; ≤ 0.70 fuerte; > 0.70 muy fuerte.\n"
-        "• Correlación ≠ causalidad. Úsalo para generar hipótesis, no como prueba definitiva."
-    ), font=fuente(11), bg=tema.FONDO, justify="left").pack(anchor="w", pady=(0,12))
+    tema.tarjeta(marco, "Cómo leer las correlaciones",
+                 "r va de −1 a 1. Positivo: cuando sube A, tiende a subir B. Negativo: cuando sube A, tiende a bajar B.\n"
+                 "Magnitud: |r| ≤ 0.10 muy débil; ≤ 0.30 débil; ≤ 0.50 moderada; ≤ 0.70 fuerte; > 0.70 muy fuerte.\n"
+                 "Correlación ≠ causalidad: úsalo para generar hipótesis y conversarlas con tu médico.")

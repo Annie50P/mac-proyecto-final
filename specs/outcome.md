@@ -28,10 +28,9 @@ Una aplicación de escritorio (Python + Tkinter) con 7 módulos:
 | Tiempo de registro diario | < 60 s, 10 campos | 10 listas cerradas + 1 campo numérico |
 | Feedback | 100 % de los registros válidos reciben mensaje | Sí (`generar_mensaje_retroalimentacion`) |
 | Correlaciones clínicas coherentes | Dieta antiinflamatoria (−), buen ánimo (−) y clima adverso (+) frente al dolor | Simulación de 180 días: dieta −0.30, ánimo −0.67, clima adverso +0.18; prueba t p = 0.013 |
-| Pruebas automatizadas | Pasan en CI con Python 3.10 y 3.12 | 28 pruebas en `tests/` + `.github/workflows/ci.yml` |
+| Pruebas automatizadas | Pasan en CI con Python 3.10 y 3.12 | 33 pruebas en `tests/` + `.github/workflows/ci.yml` |
 | Gráficas sin error | 8/8 en Reporte y Simulación | 8/8, dentro del panel |
 
 ## Fuera de alcance (pendiente)
 - Contraseñas con hash (KI-02, issue #6).
-- Exportar el reporte a PDF para llevarlo a la consulta.
 - Pruebas automatizadas de la GUI (KI-10).

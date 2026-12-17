@@ -3,6 +3,18 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-16
+### Added
+- **Mi resumen** como pantalla de inicio: tendencia del mes y hallazgos en lenguaje simple (`analysis/insights.py`).
+- **Reporte PDF para el médico**, de 2 páginas (`analysis/reporte_pdf.py`).
+- **Mis registros**: tabla con todos los días registrados.
+- `tests/test_insights.py`: 5 pruebas (33 en total).
+
+### Changed
+- Todas las pantallas usan el mismo diseño: encabezado, tarjetas, indicadores y barras (`ui/tema.py`).
+- Registro diario con selector 0–5 por síntoma y retroalimentación en un diálogo propio, en lugar del cuadro del sistema.
+- Usuario de demo `andres` con 180 días, que incluyen la temporada de lluvias.
+
 ## [1.2.0] - 2026-12-16
 ### Added
 - Versión completa de la app (`Interfaz/`, `analysis/stats.py`, `data/simulate.py`): prueba t (dolor en clima adverso vs normal), correlación sueño del día anterior vs fatiga, promedios de síntomas, **Reporte Visual** con explicaciones, **Simulación de dataset** desde la app y aviso "correlación ≠ causalidad".
