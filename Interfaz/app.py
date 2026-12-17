@@ -77,7 +77,8 @@ def abrir_ventana_principal():
     panel_derecho.pack(side="right", expand=True, fill="both")
 
     construir_menu(panel_derecho, menu_lateral)
-    mostrar_registro_diario(panel_derecho)
+    from Interfaz.tab_resumen import mostrar_resumen
+    mostrar_resumen(panel_derecho)
     ventana.mainloop()
 
 

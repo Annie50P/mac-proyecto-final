@@ -22,15 +22,19 @@ from ui import tema
 from ui.tema import Boton, Entrada, fuente
 
 def insertar_figura(parent, figura, titulo, comentario=None):
-    caja = tk.Frame(parent, bg="white"); caja.pack(fill="x", padx=20, pady=15)
+    marco_t = tk.Frame(parent, bg=tema.SUPERFICIE, highlightthickness=1, highlightbackground=tema.BORDE, highlightcolor=tema.BORDE)
+    marco_t.pack(fill="x", padx=36, pady=(0, 18))
+    caja = tk.Frame(marco_t, bg=tema.SUPERFICIE); caja.pack(fill="both", expand=True, padx=24, pady=20)
     if titulo:
-        tk.Label(caja, text=titulo, font=fuente(14, "bold"), fg=tema.PRIMARIO, bg="white").pack(anchor="w", pady=(0,8))
+        tk.Label(caja, text=titulo, font=fuente(15, "bold"), fg=tema.TEXTO, bg=tema.SUPERFICIE).pack(anchor="w", pady=(0, 8))
+    figura.patch.set_facecolor(tema.SUPERFICIE)
     lienzo = FigureCanvasTkAgg(figura, master=caja)
     lienzo.draw()
+    lienzo.get_tk_widget().configure(highlightthickness=0)
     lienzo.get_tk_widget().pack(fill="both", expand=True)
     if comentario:
-        tk.Label(caja, text=comentario, font=fuente(11), bg="white", fg=tema.TEXTO_SUAVE, wraplength=900, justify="left")\
-          .pack(anchor="w", pady=(6,0))
+        tk.Label(caja, text=comentario, font=fuente(11), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE, wraplength=900, justify="left")\
+          .pack(anchor="w", pady=(8, 0))
 
 def mejores_correlaciones(matriz, columna, k=5):
     if columna not in matriz.columns:
@@ -114,22 +118,15 @@ def renderizar_reporte_visual(marco, df, df_num, matriz, info_t, corr_sf):
                         "Útil para priorizar hipótesis (correlación ≠ causalidad).")
 
 def mostrar_simulacion_dataset(panel_contenedor):
-    for w in panel_contenedor.winfo_children(): w.destroy()
-
-    cabecera = tk.Frame(panel_contenedor, bg="white"); cabecera.pack(pady=20, padx=40, fill="x")
-    tk.Label(cabecera, text="🧪 Simulación de Dataset Clínico",
-             font=fuente(17, "bold"), fg=tema.PRIMARIO, bg="white").pack()
-
-    tk.Label(cabecera, text="Genera datos simulados y visualiza todo aquí mismo.",
-             font=fuente(12), fg="gray", bg="white", justify="center").pack(pady=10)
-
-    caja_config = tk.Frame(cabecera, bg="white"); caja_config.pack(pady=10)
-    tk.Label(caja_config, text="Número de días a simular:", font=fuente(12), bg="white")\
-      .grid(row=0, column=0, sticky="w")
+    cuerpo = tema.pagina(panel_contenedor, "Simulación de datos",
+                         "Genera un dataset clínico sintético (clima estacional de Panamá) y analízalo sin usar datos reales.")
+    config = tema.tarjeta(cuerpo, "Configuración", "Entre 30 y 3650 días. Con la misma cantidad siempre se generan los mismos datos (semilla fija).")
+    fila = tk.Frame(config, bg=tema.SUPERFICIE); fila.pack(anchor="w")
+    tk.Label(fila, text="Días a simular", font=fuente(11, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(side="left")
     dias_var = tk.StringVar(value="180")
-    Entrada(caja_config, textvariable=dias_var, width=15).grid(row=0, column=1, padx=10)
+    Entrada(fila, textvariable=dias_var, width=8).pack(side="left", padx=12, ipady=6)
 
-    area_resultados = tk.Frame(panel_contenedor, bg="white")
+    area_resultados = tk.Frame(cuerpo, bg=tema.FONDO)
     area_resultados.pack(fill="both", expand=True)
 
     def generar_y_mostrar():
@@ -139,41 +136,24 @@ def mostrar_simulacion_dataset(panel_contenedor):
             if not (30 <= dias <= 3650):
                 messagebox.showerror("Error", "El número de días debe estar entre 30 y 3650.", parent=panel_contenedor)
                 return
-
             df_sim = generar_dataset_simulado(dias)
             res = procesar_dataframe(df_sim)
             if res is None:
                 messagebox.showerror("Error", "No se pudieron procesar los datos simulados.", parent=panel_contenedor)
                 return
-
             df, df_num, matriz, info_t, corr_sf = res
-
-            # Scroll para ver todos los gráficos
-            canvas = tk.Canvas(area_resultados, bg="white")
-            barra = ttk.Scrollbar(area_resultados, orient="vertical", command=canvas.yview)
-            marco = tk.Frame(canvas, bg="white")
-            barra.pack(side="right", fill="y")
-            canvas.pack(side="left", fill="both", expand=True)
-            canvas.create_window((0, 0), window=marco, anchor="nw")
-            canvas.configure(yscrollcommand=barra.set)
-            marco.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-
-            tk.Label(marco, text="Resultados del Dataset Simulado",
-                     font=fuente(17, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=18, padx=20, anchor="w")
-
-            info = tk.Frame(marco, bg=tema.FONDO, padx=20, pady=15); info.pack(fill="x", padx=20, pady=10)
-            tk.Label(info, text=f"📅 Total de registros: {len(df)}", font=fuente(13, "bold"), bg=tema.FONDO).pack(anchor="w")
-            if 'fecha' in df.columns:
-                tk.Label(info, text=f"📆 Período: {df['fecha'].min().strftime('%d/%m/%Y')} - {df['fecha'].max().strftime('%d/%m/%Y')}",
-                         font=fuente(13), bg=tema.FONDO).pack(anchor="w")
-
-            renderizar_reporte_visual(marco, df, df_num, matriz, info_t, corr_sf)
-
+            pval = info_t.get("p_val", 1.0)
+            tema.fila_kpis(area_resultados, [
+                (str(len(df)), "Días generados", f"{df['fecha'].min():%d/%m/%Y} – {df['fecha'].max():%d/%m/%Y}", tema.PRIMARIO),
+                (f"{df['ISA'].mean():.2f}", "Índice de síntomas", "promedio", tema.ACENTO),
+                (f"{pval:.3f}", "p-valor clima", "significativo" if pval < 0.05 else "no significativo",
+                 tema.EXITO if pval < 0.05 else tema.TEXTO_SUAVE),
+                (f"{corr_sf:.2f}", "Sueño ayer → fatiga hoy", "correlación", "#6A4C93"),
+            ])
+            renderizar_reporte_visual(area_resultados, df, df_num, matriz, info_t, corr_sf)
         except ValueError:
             messagebox.showerror("Error", "Por favor ingresa un número válido de días.", parent=panel_contenedor)
         except Exception as e:
             messagebox.showerror("Error", f"Error al generar y mostrar el reporte: {e}", parent=panel_contenedor)
 
-    Boton(cabecera, text="🎲 Generar y Analizar Dataset",
-              bg="#4B0082", fg="white", font=fuente(13, "bold"), width=30,
-              command=generar_y_mostrar).pack(pady=20)
+    Boton(fila, text="Generar y analizar", font=fuente(13, "bold"), command=generar_y_mostrar).pack(side="left", padx=(8, 0))

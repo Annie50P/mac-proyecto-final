@@ -7,6 +7,7 @@ from .tabs_simulacion import mostrar_simulacion_dataset
 from .tab_perfil import mostrar_perfil
 from .tabs_reportes import mostrar_reportes
 from .tab_historial import mostrar_historial
+from .tab_resumen import mostrar_resumen
 from ui import tema
 from ui.tema import fuente
 
@@ -14,6 +15,7 @@ from ui.tema import fuente
 def construir_menu(panel_derecho: tk.Frame, menu_lateral: tk.Frame):
     """Menú lateral con la opción activa resaltada."""
     opciones = [
+        ("★", "Mi resumen", mostrar_resumen),
         ("✎", "Registro Diario", mostrar_registro_diario),
         ("☰", "Mis registros", mostrar_historial),
         ("◎", "Análisis Estadístico", mostrar_analisis_estadistico),
@@ -50,4 +52,4 @@ def construir_menu(panel_derecho: tk.Frame, menu_lateral: tk.Frame):
             bg=tema.SELECCION if e.widget.cget("fg") == tema.PRIMARIO else tema.SUPERFICIE))
         lbl.bind("<Button-1>", lambda e, n=texto, f=fn: seleccionar(n, f))
 
-    pintar("Registro Diario")
+    pintar("Mi resumen")

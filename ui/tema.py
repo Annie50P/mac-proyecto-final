@@ -241,3 +241,25 @@ def barra_horizontal(parent, etiqueta, valor, maximo, color, texto_valor=None, a
 def vacio(parent, texto):
     caja = tarjeta(parent)
     tk.Label(caja, text=texto, font=fuente(14), bg=SUPERFICIE, fg=TEXTO_SUAVE, justify="center").pack(pady=30)
+
+
+def selector_escala(parent, var, color=PRIMARIO, maximo=5):
+    """Fila de botones 0..maximo; el elegido se rellena con el color."""
+    fila = tk.Frame(parent, bg=parent.cget("bg"))
+    botones = []
+
+    def pintar(*_):
+        for i, b in enumerate(botones):
+            sel = str(i) == var.get()
+            b.config(bg=color if sel else SUPERFICIE, fg="white" if sel else TEXTO,
+                     highlightbackground=color if sel else BORDE)
+
+    for i in range(maximo + 1):
+        b = tk.Label(fila, text=str(i), width=3, font=fuente(12, "bold"), cursor="hand2", pady=6,
+                     highlightthickness=1, bg=SUPERFICIE)
+        b.pack(side="left", padx=(0, 6))
+        b.bind("<Button-1>", lambda e, v=i: var.set(str(v)))
+        botones.append(b)
+    var.trace_add("write", pintar)
+    pintar()
+    return fila

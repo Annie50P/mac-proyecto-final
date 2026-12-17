@@ -63,17 +63,8 @@ def mostrar_registro_diario(panel_contenedor: tk.Frame):
 
     fecha_hoy = obtener_fecha_actual_espanol()
 
-    canvas = tk.Canvas(panel_contenedor, bg="white")
-    scrollbar = ttk.Scrollbar(panel_contenedor, orient="vertical", command=canvas.yview)
-    marco_scroll = tk.Frame(canvas, bg="white")
-    scrollbar.pack(side="right", fill="y")
-    canvas.pack(side="left", fill="both", expand=True)
-    canvas.create_window((0, 0), window=marco_scroll, anchor="nw")
-    canvas.configure(yscrollcommand=scrollbar.set)
-    marco_scroll.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-
-    tk.Label(marco_scroll, text=f"Registro de Hoy - {fecha_hoy}",
-             font=fuente(17, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=20, padx=20, anchor="w")
+    marco_scroll = tema.pagina(panel_contenedor, "Registro diario",
+                               f"{fecha_hoy} · Cuéntanos cómo te sentiste hoy. Toma menos de un minuto.")
 
     opciones_0_5 = [str(i) for i in range(6)]
     rigidez_var = tk.StringVar(value="0")
@@ -87,40 +78,42 @@ def mostrar_registro_diario(panel_contenedor: tk.Frame):
     clima_actual_var = tk.StringVar(value="-- Seleccionar --")
     temperatura_var = tk.StringVar(value="")
 
-    formulario = tk.Frame(marco_scroll, bg="white", padx=20, pady=10)
-    formulario.pack(fill="x", padx=20)
-
-    def crear_campo(parent, texto, var, valores, fila, col=0, tipo='combo'):
-        tk.Label(parent, text=texto, bg="white").grid(row=fila, column=col, sticky="w", padx=10 if col==0 else 40)
-        if tipo == 'combo':
-            ttk.Combobox(parent, textvariable=var, values=valores, state="readonly", width=22)\
-                .grid(row=fila+1, column=col, sticky="w", padx=10 if col==0 else 40)
+    def campo(parent, texto, var, valores=None, fila=0, col=0, entrada=False):
+        tk.Label(parent, text=texto, font=fuente(11, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE)\
+            .grid(row=fila, column=col, sticky="w", padx=(0, 28), pady=(0, 6))
+        if entrada:
+            w = Entrada(parent, textvariable=var, width=22)
+            w.grid(row=fila + 1, column=col, sticky="w", padx=(0, 28), pady=(0, 14), ipady=6)
         else:
-            Entrada(parent, textvariable=var, width=18)\
-                .grid(row=fila+1, column=col, sticky="w", padx=10 if col==0 else 40)
+            ttk.Combobox(parent, textvariable=var, values=valores, state="readonly", width=24,
+                         font=fuente(12)).grid(row=fila + 1, column=col, sticky="w", padx=(0, 28), pady=(0, 14))
 
-    tk.Label(formulario, text="Clima y Entorno", font=fuente(13, "bold"),
-             bg="white", fg=tema.PRIMARIO).grid(row=0, column=0, columnspan=3, sticky="w", pady=(20, 5))
-    crear_campo(formulario, "Tipo de Clima", clima_actual_var,
-                ["Soleado","Seco","Ventoso","Nublado","Lluvioso","Húmedo"], 1, 0)
-    crear_campo(formulario, "Temperatura (°C)", temperatura_var, [], 1, 1, tipo='entry')
+    sint_t = tema.tarjeta(marco_scroll, "Síntomas", "0 = nada · 5 = muy intenso. Toca un número.")
+    sint = tk.Frame(sint_t, bg=tema.SUPERFICIE); sint.pack(anchor="w")
+    for k, (texto, var, clave) in enumerate((("Dolor", dolor_var, "dolor_score"), ("Rigidez", rigidez_var, "rigidez_score"),
+                                             ("Inflamación", inflamacion_var, "inflamacion_score"), ("Fatiga", fatiga_var, "fatiga_score"))):
+        celda = tk.Frame(sint, bg=tema.SUPERFICIE)
+        celda.grid(row=k // 2, column=k % 2, sticky="w", padx=(0, 48), pady=(0, 14))
+        tk.Label(celda, text=texto, font=fuente(12, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w", pady=(0, 6))
+        tema.selector_escala(celda, var, tema.COLOR_SINTOMA[clave]).pack(anchor="w")
 
-    tk.Label(formulario, text=" Síntomas", font=fuente(13, "bold"),
-             bg="white", fg=tema.PRIMARIO).grid(row=3, column=0, columnspan=3, sticky="w", pady=(20, 5))
-    crear_campo(formulario, "Rigidez (0-5)", rigidez_var, opciones_0_5, 4, 0)
-    crear_campo(formulario, "Dolor (0-5)", dolor_var, opciones_0_5, 4, 1)
-    crear_campo(formulario, "Inflamación (0-5)", inflamacion_var, opciones_0_5, 4, 2)
-    crear_campo(formulario, "Fatiga (0-5)", fatiga_var, opciones_0_5, 6, 0)
-
-    tk.Label(formulario, text="Estado Emocional y Otros", font=fuente(13, "bold"),
-             bg="white", fg=tema.PRIMARIO).grid(row=8, column=0, columnspan=3, sticky="w", pady=(20, 5))
-    crear_campo(formulario, "Estado de Ánimo", estado_animo_var,
-                ["Feliz","Tranquilo","Optimista","Neutral","Estresado","Ansioso","Irritable","Frustrado","Triste"], 9, 0)
-    crear_campo(formulario, "¿Actividad Física?", actividad_fisica_var, ["Sí","No"], 9, 1)
-    crear_campo(formulario, "Calidad del Sueño", calidad_sueno_var,
-                ["Excelente","Bueno","Ok","Malo","Horrible"], 11, 0)
-    crear_campo(formulario, "Tipo de Dieta", tipo_dieta_var,
-                ["Antiinflamatoria","Balanceada","Inflamatoria"], 11, 1)
+    fila_tarjetas = tk.Frame(marco_scroll, bg=tema.FONDO)
+    fila_tarjetas.pack(fill="x", padx=36, pady=(0, 18))
+    def subtarjeta(titulo, lado):
+        m = tk.Frame(fila_tarjetas, bg=tema.SUPERFICIE, highlightthickness=1, highlightbackground=tema.BORDE, highlightcolor=tema.BORDE)
+        m.pack(side="left", fill="both", expand=True, padx=lado)
+        d = tk.Frame(m, bg=tema.SUPERFICIE); d.pack(fill="both", expand=True, padx=24, pady=20)
+        tk.Label(d, text=titulo, font=fuente(15, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 14))
+        return d
+    entorno = subtarjeta("Clima y entorno", (0, 9))
+    campo(entorno, "Tipo de clima", clima_actual_var, ["Soleado","Seco","Ventoso","Nublado","Lluvioso","Húmedo"], 1, 0)
+    campo(entorno, "Temperatura (°C)", temperatura_var, fila=3, col=0, entrada=True)
+    habitos = subtarjeta("Ánimo y hábitos", (9, 0))
+    campo(habitos, "Estado de ánimo", estado_animo_var,
+          ["Feliz","Tranquilo","Optimista","Neutral","Estresado","Ansioso","Irritable","Frustrado","Triste"], 1, 0)
+    campo(habitos, "¿Actividad física?", actividad_fisica_var, ["Sí","No"], 1, 1)
+    campo(habitos, "Calidad del sueño", calidad_sueno_var, ["Excelente","Bueno","Ok","Malo","Horrible"], 3, 0)
+    campo(habitos, "Tipo de dieta", tipo_dieta_var, ["Antiinflamatoria","Balanceada","Inflamatoria"], 3, 1)
 
     def validar_y_guardar():
         obligatorios = [rigidez_var, dolor_var, inflamacion_var, fatiga_var,
@@ -174,6 +167,9 @@ def mostrar_registro_diario(panel_contenedor: tk.Frame):
         except Exception as e:
             messagebox.showerror("Error de Guardado", f"Ocurrió un error al guardar: {e}", parent=panel_contenedor)
 
-    Boton(marco_scroll, text="Guardar y Analizar Registro",
-              bg="#4B0082", fg="white", font=fuente(13, "bold"), width=30,
-              command=validar_y_guardar).pack(pady=40)
+    pie = tk.Frame(marco_scroll, bg=tema.FONDO)
+    pie.pack(fill="x", padx=36, pady=(0, 30))
+    Boton(pie, text="Guardar y analizar registro", font=fuente(13, "bold"),
+          command=validar_y_guardar).pack(side="right")
+    tk.Label(pie, text="Al guardar recibirás un mensaje con recomendaciones según tu día.",
+             font=fuente(11), bg=tema.FONDO, fg=tema.TEXTO_SUAVE).pack(side="left")
