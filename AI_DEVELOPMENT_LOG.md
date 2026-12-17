@@ -45,6 +45,12 @@ Directora del proyecto: **Ana Aparicio** (humana). Los agentes proponen y ejecut
 | — | Directora | Revisa y aprueba el PR |
 | 17:42 | Directora | Detecta que faltaban módulos prometidos (prueba t, reportes, simulación) y recuerda que había otra versión más completa del proyecto |
 | 17:45 | Orquestador | Integra la versión completa, le aplica el tema visual, agrega Visualizaciones al menú, quita un usuario de prueba con un correo que podría ser real y agrega 7 pruebas. Una prueba encontró que el simulador falla con menos de 20 días; la pantalla ya lo impide (mínimo 30) |
+| 18:58 | Directora | Pide mejorar la UI ("se ve simple") y una pantalla para ver sus registros |
+| 19:03 | Orquestador | Crea componentes de tarjetas e indicadores en `ui/tema.py`, rediseña Análisis y Visualizaciones y agrega Mis registros. Detecta que los datos de demo no tenían días de lluvia (prueba t vacía) y los regenera con 180 días |
+| 19:08 | Directora | Pide algo que muestre el valor de la app |
+| 19:10 | Orquestador | Propone e implementa Mi resumen (hallazgos en lenguaje simple) y el PDF para el médico, con 5 pruebas nuevas. La lógica va en módulos sin Tkinter para poder probarla |
+| 19:12 | Directora | Pide reemplazar el cuadro de mensaje del sistema |
+| 19:13 | Orquestador | Crea un diálogo propio para la retroalimentación del registro y lo verifica con captura |
 | 17:30 | Directora | Pide modernizar la UI para la demo |
 | 17:31 | Orquestador | Encuentra que su propio cambio de limpieza (hallazgo 7 del Agente Revisor) rompió los paneles de gráficas (`matriz_correlacion` sí se usaba) y que `-zoomed` no existe en macOS. Lo corrige junto con el tema nuevo (`ui/tema.py`) y verifica las pantallas con capturas |
 

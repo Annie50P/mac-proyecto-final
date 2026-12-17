@@ -28,11 +28,13 @@ Desarrollar un sistema funcional en Python que:
 ---
 
 ## Funcionalidades actuales
+- **Mi resumen** (pantalla de inicio): tendencia del mes y hasta 4 hallazgos en lenguaje simple (por ejemplo, "después de dormir bien tu fatiga baja 62 %"), con un botón que genera un **PDF de 2 páginas para el médico**.
 - **Usuarios**: login y registro de cuenta en la misma ventana (`data/usuarios.json`).
 - **Mi Perfil**: ver y actualizar los datos personales.
-- **Registro diario** de síntomas (rigidez, dolor, inflamación y fatiga de 0 a 5; ánimo, sueño, dieta, clima, temperatura y actividad física) con **mensaje de retroalimentación** inmediato. Cada registro se guarda en `data/<usuario>_registros.csv`.
+- **Registro diario** de síntomas (rigidez, dolor, inflamación y fatiga de 0 a 5; ánimo, sueño, dieta, clima, temperatura y actividad física) con **retroalimentación** inmediata en un diálogo con consejos. Cada registro se guarda en `data/<usuario>_registros.csv`.
 - **Análisis estadístico**: promedios de síntomas, correlaciones de Pearson con el dolor, **prueba t** (dolor con clima adverso vs normal), sueño del día anterior vs fatiga e ISA.
-- **Visualizaciones** de los promedios.
+- **Mis registros**: tabla con todos los días registrados; resalta los días de dolor alto y los días buenos.
+- **Visualizaciones**: indicadores con la tendencia contra los 30 días previos, promedios por síntoma y evolución de los últimos 30 días.
 - **Reporte Visual**: 8 gráficas con explicaciones en lenguaje simple para llevar a la consulta.
 - **Simulación**: genera y analiza un dataset clínico de 30 a 3650 días desde la app.
 
@@ -66,7 +68,7 @@ Para la demo, el login trae precargado el usuario `andres` / `1234`, que tiene 9
 pip install -r requirements-dev.txt
 pytest
 ```
-Las 28 pruebas de `tests/` cubren la simulación y la estadística de la app (`test_stats_simulacion.py`, 7 pruebas), además de la capa de análisis y las gráficas de la versión anterior (21 pruebas). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
+Las 33 pruebas de `tests/` cubren la simulación y la estadística de la app (`test_stats_simulacion.py`, 7 pruebas), los hallazgos y el PDF (`test_insights.py`, 5 pruebas), además de la capa de análisis y las gráficas de la versión anterior (21 pruebas). GitHub Actions (`.github/workflows/ci.yml`) las ejecuta en cada push y PR con Python 3.10 y 3.12.
 
 ## Arquitectura
 ![Arquitectura final](docs/arquitectura.png)
@@ -85,7 +87,11 @@ Interfaz/
   tabs_simulacion.py        # Genera y analiza un dataset
   tabs_reportes.py          # Reporte Visual
   tab_perfil.py
+  tab_resumen.py            # Mi resumen + PDF para el médico
+  tab_historial.py          # Mis registros
 analysis/stats.py           # procesar_dataframe(): variables, ISA, Pearson, prueba t
+analysis/insights.py        # hallazgos en lenguaje simple y tendencia mensual
+analysis/reporte_pdf.py     # PDF para la consulta (matplotlib)
 data/
   simulate.py               # generar_dataset_simulado()
   usuarios.json             # usuarios de demostración

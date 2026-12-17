@@ -38,3 +38,10 @@ Leyenda: **[AUTO]** cubierto por pytest en `tests/` (corre en CI) · **[MANUAL]*
 - **AC-06.1 [MANUAL]** *Given* el login, *when* se pulsa "¿No tienes cuenta? Regístrate aquí", *then* el formulario aparece en la misma ventana y "Crear cuenta" vuelve al login con el usuario ya escrito.
 - **AC-06.2 [MANUAL]** *Given* "Reporte Visual" con al menos 30 registros, *when* se abre, *then* muestra 8 gráficas con explicaciones y ninguna ventana aparte.
 - **AC-06.3 [MANUAL]** *Given* el login, *then* se ve el aviso "No diagnostica ni receta… Correlación ≠ causalidad".
+
+## Módulos de la v1.3.0
+- **AC-07.1 [AUTO]** Los hallazgos son como máximo 4, ordenados por efecto; con menos de 5 días por grupo no se genera ninguno (`test_insights.py`).
+- **AC-07.2 [AUTO]** El clima adverso aparece como hallazgo que empeora y cita la prueba t cuando p < 0.05; la dieta antiinflamatoria aparece como mejora.
+- **AC-07.3 [AUTO]** El PDF para el médico se genera y es un PDF válido (`test_pdf_se_genera`).
+- **AC-07.4 [MANUAL]** *Given* un usuario con registros, *when* inicia sesión, *then* aterriza en Mi resumen; *when* pulsa "Reporte PDF para mi médico", *then* el PDF se abre.
+- **AC-07.5 [MANUAL]** *Given* Mis registros, *then* se ven todos los días del más reciente al más antiguo, con dolor alto en rosado y días buenos en verde.

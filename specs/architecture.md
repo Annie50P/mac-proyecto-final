@@ -26,6 +26,8 @@ flowchart TB
         P --> SM[tabs_simulacion.py<br/>Genera y analiza un dataset]
         P --> RP[tabs_reportes.py<br/>Reporte Visual con explicaciones]
         P --> PF[tab_perfil.py<br/>Mi Perfil]
+        P --> MR[tab_resumen.py<br/>Mi resumen + PDF]
+        P --> HI[tab_historial.py<br/>Mis registros]
         T[ui/tema.py<br/>colores, fuentes, botones] -.estilo.-> GUI
     end
     subgraph AN["Análisis: pandas / scipy"]
@@ -39,7 +41,9 @@ flowchart TB
     L <--> UJ
     PF --> UJ
     RD -->|append| UC
-    AE & RP --> ST
+    AE & RP & MR --> ST
+    MR --> INS[analysis/insights.py<br/>analysis/reporte_pdf.py]
+    HI -->|lee| UC
     ST --> UC
     VZ -->|lee| UC
     SM --> SIM --> ST
@@ -65,6 +69,9 @@ Los agentes de IA trabajaron en paralelo con roles separados (pruebas/CI y docum
 | `Interfaz/state.py` | Usuario actual y rutas a `data/` |
 | `Interfaz/tab_*.py`, `Interfaz/tabs_*.py` | Una pestaña por módulo: registro diario, análisis, visualizaciones, simulación, reporte y perfil |
 | `analysis/stats.py` | Función pura y testeable: variables derivadas, ISA, matriz de Pearson, prueba t de Welch (dolor en clima adverso vs normal) y correlación sueño (T-1) vs fatiga (T) |
+| `analysis/insights.py` | Convierte las comparaciones entre grupos de días en hallazgos en lenguaje simple (solo con ≥ 5 días por grupo) y calcula la tendencia mensual del ISA |
+| `analysis/reporte_pdf.py` | Genera el PDF de 2 páginas para la consulta, solo con matplotlib |
+| `Interfaz/tab_resumen.py`, `Interfaz/tab_historial.py` | Pantallas Mi resumen (inicio) y Mis registros |
 | `data/simulate.py` | Genera un dataset clínico sintético reproducible (semilla), con clima estacional de Panamá |
 | `ui/tema.py` | Paleta, fuentes y componentes visuales (`Boton`, `Entrada`, `Etiqueta`) |
 | `analisis_datos/`, `ui/analisis`, `ui/visualizacion`, `notebooks/`, `usuarios/` | Versión anterior. La app ya no los usa; se conservan con sus pruebas como referencia (KI-15) |

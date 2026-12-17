@@ -38,3 +38,6 @@ Siempre empieza con "¡Tu registro ha sido guardado con éxito!". Se agregan los
 - **BR-26 Simulación**: de 30 a 3650 días; fuera de ese rango la pantalla muestra un error y no genera nada.
 - **BR-27 Fuente de los análisis**: Análisis, Visualizaciones y Reporte usan los registros del usuario conectado. Simulación usa un dataset generado en el momento y no lo guarda.
 - **BR-28 Aviso**: MAC no diagnostica ni receta; el login muestra "Correlación ≠ causalidad".
+- **BR-29 Hallazgos**: se compara el promedio de un síntoma entre dos grupos de días (clima adverso vs normal; sueño ≥ 4 vs ≤ 2 el día anterior para la fatiga; dieta antiinflamatoria vs inflamatoria; ánimo ≥ 4 vs ≤ 2). Solo se muestra si cada grupo tiene al menos 5 días. Se muestran hasta 4, ordenados por tamaño del efecto, y el texto habla de asociación.
+- **BR-30 Tendencia mensual**: cambio porcentual del ISA de los últimos 30 días frente a los 30 anteriores; requiere al menos 5 días en cada periodo.
+- **BR-31 Reporte para el médico**: PDF de 2 páginas en la carpeta Descargas del usuario, con promedios, hallazgos, prueba t, correlaciones y evolución de 60 días, y el aviso de que no diagnostica.
