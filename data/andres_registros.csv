@@ -179,3 +179,6 @@ fecha,clima,temperatura_C,actividad_fisica,sueño,dieta_tipo,rigidez_score,dolor
 2026-12-13,Lluvioso,29.5,0,Malo,Antiinflamatoria,2,2,1,3,Ansioso
 2026-12-14,Húmedo,31.6,0,Malo,Balanceada,3,2,1,3,Irritable
 2026-12-15,Lluvioso,29.5,0,Ok,Inflamatoria,3,3,2,3,Ansioso
+2026-12-16,Seco,30.0,0,Bueno,Balanceada,2,4,0,0,Tranquilo
+2026-12-16,Seco,30.0,0,Bueno,Balanceada,2,4,0,0,Tranquilo
+2026-12-16,Seco,30.0,0,Bueno,Balanceada,2,4,0,0,Tranquilo

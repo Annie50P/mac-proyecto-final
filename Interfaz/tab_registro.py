@@ -163,7 +163,13 @@ def mostrar_registro_diario(panel_contenedor: tk.Frame):
                 "actividad": actividad_fisica_var.get()
             }
             mensaje = generar_mensaje_retroalimentacion(datos_fb)
-            messagebox.showinfo("Análisis Diario", mensaje, parent=panel_contenedor)
+            items = mensaje.split("\n\n- ")[1:]
+            tema.dialogo_registro(panel_contenedor, items, [
+                ("Dolor", dolor_var.get(), tema.COLOR_SINTOMA["dolor_score"]),
+                ("Rigidez", rigidez_var.get(), tema.COLOR_SINTOMA["rigidez_score"]),
+                ("Inflamación", inflamacion_var.get(), tema.COLOR_SINTOMA["inflamacion_score"]),
+                ("Fatiga", fatiga_var.get(), tema.COLOR_SINTOMA["fatiga_score"]),
+            ])
         except Exception as e:
             messagebox.showerror("Error de Guardado", f"Ocurrió un error al guardar: {e}", parent=panel_contenedor)
 

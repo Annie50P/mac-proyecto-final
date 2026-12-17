@@ -263,3 +263,63 @@ def selector_escala(parent, var, color=PRIMARIO, maximo=5):
     var.trace_add("write", pintar)
     pintar()
     return fila
+
+
+def dialogo_registro(parent, mensajes, sintomas):
+    """Ventana propia (no la del sistema) para la retroalimentación del registro diario.
+
+    mensajes: lista de textos; los que empiezan con "¡" se muestran como logro.
+    sintomas: lista de (nombre, valor, color) para el resumen del día.
+    """
+    raiz = parent.winfo_toplevel()
+    win = tk.Toplevel(raiz)
+    win.title("Registro guardado")
+    win.configure(bg=SUPERFICIE)
+    win.resizable(False, False)
+    win.transient(raiz)
+
+    cab = tk.Frame(win, bg=EXITO)
+    cab.pack(fill="x")
+    dentro = tk.Frame(cab, bg=EXITO)
+    dentro.pack(fill="x", padx=28, pady=20)
+    tk.Label(dentro, text="✓", font=fuente(22, "bold"), bg="white", fg=EXITO, width=2).pack(side="left")
+    txt = tk.Frame(dentro, bg=EXITO)
+    txt.pack(side="left", padx=14)
+    tk.Label(txt, text="¡Registro guardado!", font=fuente(18, "bold"), bg=EXITO, fg="white").pack(anchor="w")
+    tk.Label(txt, text="Esto es lo que te recomendamos hoy", font=fuente(12), bg=EXITO, fg="#DDF1EC").pack(anchor="w")
+
+    cuerpo = tk.Frame(win, bg=SUPERFICIE)
+    cuerpo.pack(fill="both", expand=True, padx=28, pady=(20, 8))
+    fila = tk.Frame(cuerpo, bg=SUPERFICIE)
+    fila.pack(fill="x", pady=(0, 16))
+    for nombre, valor, color in sintomas:
+        chip = tk.Frame(fila, bg=FONDO)
+        chip.pack(side="left", padx=(0, 8))
+        tk.Label(chip, text=nombre.upper(), font=fuente(9, "bold"), bg=FONDO, fg=TEXTO_SUAVE).pack(anchor="w", padx=12, pady=(8, 0))
+        tk.Label(chip, text=f"{valor}/5", font=fuente(16, "bold"), bg=FONDO, fg=color).pack(anchor="w", padx=12, pady=(0, 8))
+
+    for m in mensajes:
+        logro = m.startswith("¡")
+        item = tk.Frame(cuerpo, bg=BAJO_FILA if logro else FONDO)
+        item.pack(fill="x", pady=4)
+        tk.Label(item, text="★" if logro else "→", font=fuente(13, "bold"), bg=item.cget("bg"),
+                 fg=EXITO if logro else PRIMARIO, width=2).pack(side="left", padx=(12, 4), pady=10, anchor="n")
+        tk.Label(item, text=m, font=fuente(12), bg=item.cget("bg"), fg=TEXTO, wraplength=420,
+                 justify="left").pack(side="left", padx=(0, 14), pady=10, anchor="w")
+
+    pie = tk.Frame(win, bg=SUPERFICIE)
+    pie.pack(fill="x", padx=28, pady=(8, 22))
+    tk.Label(pie, text="Consejos generales, no reemplazan a tu médico.", font=fuente(10),
+             bg=SUPERFICIE, fg=TEXTO_SUAVE).pack(side="left")
+    Boton(pie, text="Entendido", command=win.destroy).pack(side="right")
+    win.bind("<Return>", lambda e: win.destroy())
+    win.bind("<Escape>", lambda e: win.destroy())
+
+    win.update_idletasks()
+    x = raiz.winfo_rootx() + (raiz.winfo_width() - win.winfo_reqwidth()) // 2
+    y = raiz.winfo_rooty() + (raiz.winfo_height() - win.winfo_reqheight()) // 3
+    win.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+    win.lift()
+    win.grab_set()
+    win.focus_force()
+    return win
