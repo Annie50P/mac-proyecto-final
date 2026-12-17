@@ -1,118 +1,88 @@
 # Interfaz/tabs_analisis.py
 import os
 import tkinter as tk
-from tkinter import ttk
+
 import pandas as pd
+
 from .state import ruta_csv_actual
 from analysis.stats import cargar_y_procesar_csv
 from ui import tema
-from ui.tema import Boton, Entrada, fuente
+from ui.tema import fuente
 
-def _bloque_promedios(df, parent):
-    """Bloque de barras simples con los promedios de síntomas."""
-    tk.Label(parent, text=" Promedios de Síntomas (General)",
-             font=fuente(15, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=(10, 10))
-    cont = tk.Frame(parent, bg="white"); cont.pack(pady=5)
+NOMBRES = {
+    "rigidez_score": "Rigidez", "inflamacion_score": "Inflamación", "fatiga_score": "Fatiga",
+    "clima_adverso": "Clima adverso (lluvia/humedad)", "sueno_score": "Calidad del sueño",
+    "dieta_score": "Dieta antiinflamatoria", "actividad_fisica": "Actividad física",
+    "temperatura_C": "Temperatura", "estado_animo_score": "Buen estado de ánimo",
+}
 
-    sintomas = ['dolor_score', 'rigidez_score', 'inflamacion_score', 'fatiga_score']
-    nombres  = ['Dolor', 'Rigidez', 'Inflamación', 'Fatiga']
-    colores  = ['#E53935', '#FB8C00', '#FDD835', '#5E35B1']
-    alto     = 150  
 
-    for s, n, c in zip(sintomas, nombres, colores):
-        promedio = df[s].mean() if s in df.columns else float('nan')
-        base = tk.Frame(cont, bg="white"); base.pack(side="left", padx=18, anchor='s')
-        tk.Label(base, text=n, font=fuente(12, "bold"), bg="white").pack()
-        barra_cont = tk.Frame(base, bg=tema.BORDE, width=60, height=alto)
-        barra_cont.pack(pady=5); barra_cont.pack_propagate(False)
-        h = int((promedio / 5.0) * alto) if pd.notna(promedio) else 0
-        tk.Frame(barra_cont, bg=c, width=60, height=h).pack(side="bottom")
-        valor = 0 if pd.isna(promedio) else promedio
-        tk.Label(base, text=f"{valor:.2f}/5", font=fuente(11), bg="white").pack()
+def _fuerza(r):
+    a = abs(r)
+    return "muy fuerte" if a > 0.7 else "fuerte" if a > 0.5 else "moderada" if a > 0.3 else "débil" if a > 0.1 else "nula"
+
 
 def mostrar_analisis_estadistico(panel_contenedor: tk.Frame):
-    for w in panel_contenedor.winfo_children():
-        w.destroy()
-    canvas = tk.Canvas(panel_contenedor, bg="white")
-    scrollbar = ttk.Scrollbar(panel_contenedor, orient="vertical", command=canvas.yview)
-    marco = tk.Frame(canvas, bg="white")
-    scrollbar.pack(side="right", fill="y")
-    canvas.pack(side="left", fill="both", expand=True)
-    canvas.create_window((0, 0), window=marco, anchor="nw")
-    canvas.configure(yscrollcommand=scrollbar.set)
-    marco.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+    cuerpo = tema.pagina(panel_contenedor, "Análisis estadístico",
+                         "Qué factores se mueven junto con tu dolor, calculado con todos tus registros.")
 
-    # Título 
-    tk.Label(marco, text=" Análisis Estadístico de Correlaciones",
-             font=fuente(17, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=20)
-
-    # Ruta del CSV del usuario activo
     nombre_archivo = ruta_csv_actual()
     if not os.path.exists(nombre_archivo):
-        tk.Label(marco,
-                 text="No hay datos registrados aún.\nComienza registrando tus síntomas diarios.",
-                 font=fuente(15), fg="gray", bg="white", justify="center").pack(expand=True, pady=50)
+        tema.vacio(cuerpo, "No hay datos registrados aún.\nComienza en Registro Diario.")
         return
-
-    # Procesamiento y métricas
     res = cargar_y_procesar_csv(nombre_archivo)
     if res is None:
-        tk.Label(marco,
-                 text="Error al procesar los datos.\nVerifica que el archivo contenga información válida.",
-                 font=fuente(15), fg="red", bg="white", justify="center").pack(expand=True, pady=50)
+        tema.vacio(cuerpo, "No se pudieron procesar los datos.\nVerifica que el archivo tenga registros válidos.")
         return
+    df, _, matriz, t_clima, corr_sf = res
+    pval = t_clima.get("p_val", 1.0)
 
-    df, _, matriz, resultado_t_clima, corr_sueno_fatiga = res
+    tema.fila_kpis(cuerpo, [
+        (str(len(df)), "Registros", f"{df['fecha'].min():%d/%m/%Y} – {df['fecha'].max():%d/%m/%Y}", tema.PRIMARIO),
+        (f"{df['ISA'].mean():.2f}", "Índice de síntomas", "promedio de los 4 síntomas", tema.ACENTO),
+        (f"{pval:.3f}", "p-valor clima", "significativo" if pval < 0.05 else "no significativo",
+         tema.EXITO if pval < 0.05 else tema.TEXTO_SUAVE),
+        (f"{corr_sf:.2f}", "Sueño ayer → fatiga hoy", f"correlación {_fuerza(corr_sf)}", "#6A4C93"),
+    ])
 
-    # Tarjeta de resumen (total y periodo)
-    info = tk.Frame(marco, bg=tema.FONDO, padx=20, pady=15)
-    info.pack(fill="x", padx=20, pady=10)
-    tk.Label(info, text=f" Total de registros: {len(df)}", font=fuente(13, "bold"), bg=tema.FONDO).pack(anchor="w")
-    if 'fecha' in df.columns:
-        tk.Label(info, text=f" Período: {df['fecha'].min().strftime('%d/%m/%Y')} - {df['fecha'].max().strftime('%d/%m/%Y')}",
-                 font=fuente(13), bg=tema.FONDO).pack(anchor="w")
+    fila = tk.Frame(cuerpo, bg=tema.FONDO)
+    fila.pack(fill="x", padx=36, pady=(0, 18))
+    izq = tk.Frame(fila, bg=tema.SUPERFICIE, highlightthickness=1, highlightbackground=tema.BORDE, highlightcolor=tema.BORDE)
+    izq.pack(side="left", fill="both", expand=True, padx=(0, 9))
+    der = tk.Frame(fila, bg=tema.SUPERFICIE, highlightthickness=1, highlightbackground=tema.BORDE, highlightcolor=tema.BORDE)
+    der.pack(side="left", fill="both", padx=(9, 0))
 
-    
-    _bloque_promedios(df, marco)
+    a = tk.Frame(izq, bg=tema.SUPERFICIE); a.pack(fill="both", expand=True, padx=24, pady=20)
+    tk.Label(a, text="Correlación con el dolor", font=fuente(15, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w")
+    tk.Label(a, text="Pearson, de −1 a +1. Rojo: sube con el dolor · Verde: va con menos dolor",
+             font=fuente(11), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(anchor="w", pady=(2, 12))
+    if "dolor_score" in matriz.columns:
+        corr = matriz["dolor_score"].drop(["dolor_score", "ISA"], errors="ignore").dropna()
+        corr = corr.reindex(corr.abs().sort_values(ascending=False).index)
+        for var, r in corr.items():
+            tema.barra_horizontal(a, NOMBRES.get(var, var), r, 1,
+                                  tema.PELIGRO if r > 0 else tema.EXITO, f"{r:+.2f}", ancho_etiqueta=26)
 
-    # Correlaciones con el dolor
-    tk.Label(marco, text="🔗 Correlaciones con el Dolor",
-             font=fuente(15, "bold"), fg=tema.PRIMARIO, bg="white").pack(pady=(20, 10))
-    cont = tk.Frame(marco, bg="white", padx=20); cont.pack(fill="x", padx=20)
+    b = tk.Frame(der, bg=tema.SUPERFICIE); b.pack(fill="both", expand=True, padx=24, pady=20)
+    tk.Label(b, text="Promedios", font=fuente(15, "bold"), bg=tema.SUPERFICIE, fg=tema.TEXTO).pack(anchor="w")
+    tk.Label(b, text="Escala de 0 a 5", font=fuente(11), bg=tema.SUPERFICIE, fg=tema.TEXTO_SUAVE).pack(anchor="w", pady=(2, 12))
+    for c, n in (("dolor_score", "Dolor"), ("rigidez_score", "Rigidez"),
+                 ("inflamacion_score", "Inflamación"), ("fatiga_score", "Fatiga")):
+        tema.barra_horizontal(b, n, df[c].mean(), 5, tema.COLOR_SINTOMA[c], f"{df[c].mean():.2f}", ancho_etiqueta=10)
 
-    if 'dolor_score' in matriz.columns:
-        correlaciones = matriz['dolor_score'].sort_values(ascending=False)
-        nombres = {
-            'rigidez_score': 'Rigidez Matutina', 'inflamacion_score': 'Inflamación',
-            'fatiga_score': 'Fatiga', 'clima_adverso': 'Clima Adverso (Lluvia/Humedad)',
-            'sueno_score': 'Calidad del Sueño', 'dieta_score': 'Dieta Antiinflamatoria',
-            'actividad_fisica': 'Actividad Física', 'temperatura_C': 'Temperatura',
-            'ISA': 'Índice General de Síntomas', 'estado_animo_score': 'Estado de Ánimo'
-        }
-        variables = ['rigidez_score','inflamacion_score','fatiga_score','clima_adverso',
-                     'sueno_score','dieta_score','actividad_fisica','temperatura_C',
-                     'estado_animo_score','ISA']
-
-        for var in variables:
-            if var in correlaciones.index:
-                val = correlaciones[var]
-               
-                color = "#388E3C"  
-                if pd.notna(val):
-                    if abs(val) > 0.7: color = "#D32F2F"   
-                    elif abs(val) > 0.5: color = "#F57C00" 
-                    elif abs(val) > 0.3: color = "#FBC02D" 
-                fila = tk.Frame(cont, bg="white"); fila.pack(fill="x", pady=3)
-                tk.Label(fila, text=f"• {nombres.get(var,var)}:", font=fuente(12),
-                         bg="white", width=35, anchor="w").pack(side="left")
-                tk.Label(fila, text=f"{0 if pd.isna(val) else val:.3f}",
-                         font=fuente(12, "bold"), fg=color, bg="white").pack(side="left")
-
-    # Notas
-    tk.Label(marco, text="", bg="white").pack(pady=10)
-    pval = resultado_t_clima.get('p_val', 1.0)
-    signif = "significativa (p < 0.05)" if pval < 0.05 else "NO significativa (p ≥ 0.05)"
-    tk.Label(marco, text=f" Clima vs Dolor: diferencia {signif}.",
-             font=fuente(13), bg="white").pack(pady=5)
-    tk.Label(marco, text=f"🛌 Sueño (día anterior) vs Fatiga (hoy): r = {corr_sueno_fatiga:.3f}.",
-             font=fuente(13), bg="white").pack(pady=5)
+    con = df[df["clima_adverso"] == 1]["dolor_score"]
+    sin = df[df["clima_adverso"] == 0]["dolor_score"]
+    if len(con) > 1 and len(sin) > 1:
+        detalle = (f"Con lluvia o humedad el dolor promedio es {con.mean():.2f}; sin ellas, {sin.mean():.2f}. "
+                   f"La prueba t de Welch da p = {pval:.3f}: "
+                   + ("la diferencia es estadísticamente significativa (p < 0.05)." if pval < 0.05
+                      else "la diferencia podría deberse al azar (p ≥ 0.05)."))
+    else:
+        detalle = "Todavía no hay suficientes días con y sin clima adverso para comparar."
+    tema.tarjeta(cuerpo, "¿El clima cambia tu dolor?", detalle)
+    tema.tarjeta(cuerpo, "Sueño y fatiga",
+                 f"Comparando el sueño de un día con la fatiga del día siguiente, r = {corr_sf:.2f} ({_fuerza(corr_sf)}). "
+                 + ("Dormir mejor se asocia con menos fatiga al día siguiente." if corr_sf < -0.1 else
+                    "No se ve una relación clara entre el sueño y la fatiga del día siguiente."))
+    tema.tarjeta(cuerpo, None, "MAC muestra asociaciones, no causas: correlación ≠ causalidad. "
+                               "Comenta estos resultados con tu reumatólogo.")
